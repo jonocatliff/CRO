@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Ad pages — one CTA, nothing else</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #fdf6ec;
+    --card: #ffffff;
+    --ink: #0a0a0a;
+    --ink-2: #1f2937;
+    --muted: #6b7280;
+    --line: #e9e1d3;
+    --paper: #fafaf6;
+
+    --good: #16a34a;
+    --good-bg: #dcfce7;
+    --good-soft: #86efac;
+
+    --warn: #f59e0b;
+    --warn-bg: #fef3c7;
+
+    --bad:  #dc2626;
+    --bad-bg: #fee2e2;
+    --bad-soft: #fecaca;
+
+    --highlight: #fde68a;
+  }
+
+  html, body {
+    height: 100%;
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  .stage {
+    width: 100vw;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 3vh 3vw;
+  }
+
+  .frame {
+    width: 100%;
+    max-width: 1760px;
+    aspect-ratio: 16 / 9;
+    padding: 36px 56px 30px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  /* ---------- Header ---------- */
+  .head { text-align: center; }
+  .eyebrow {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+  h1 {
+    font-size: 60px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1;
+  }
+  h1 .mark {
+    background: linear-gradient(180deg, transparent 60%, var(--highlight) 60%);
+    padding: 0 12px;
+  }
+  .subhead {
+    margin-top: 12px;
+    font-size: 18px;
+    color: var(--ink-2);
+    font-weight: 500;
+    max-width: 90ch;
+    margin-left: auto;
+    margin-right: auto;
+    line-height: 1.4;
+  }
+  .subhead strong { font-weight: 700; color: var(--ink); }
+  .subhead .x { color: var(--bad); font-weight: 700; }
+  .subhead .o { color: var(--good); font-weight: 700; }
+
+  .scope {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 12px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: var(--warn-bg);
+    border: 1.5px solid var(--warn);
+    color: #92400e;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .scope .scope-dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--warn);
+  }
+
+  /* ---------- Body grid ---------- */
+  .body {
+    flex: 1;
+    display: grid;
+    grid-template-rows: auto 1fr;
+    gap: 14px;
+    min-height: 0;
+  }
+
+  /* What counts strip */
+  .counts {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+  }
+  .count {
+    background: #fff;
+    border: 2px solid var(--line);
+    border-radius: 14px;
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    position: relative;
+  }
+  .count.yes { border-color: var(--good); background: linear-gradient(0deg, var(--good-bg), #fff); }
+  .count.no  { border-color: var(--bad-soft); background: linear-gradient(0deg, var(--bad-bg), #fff); }
+
+  .count .icon {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+    font-weight: 900;
+    flex-shrink: 0;
+  }
+  .count.yes .icon { background: var(--good); color: #fff; }
+  .count.no  .icon { background: var(--bad);  color: #fff; }
+
+  .count .text .name {
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    line-height: 1.1;
+  }
+  .count.yes .text .name { color: var(--good); }
+  .count.no  .text .name { color: var(--bad); }
+  .count .text .sub {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-top: 3px;
+  }
+
+  /* ---------- Funnel chart ---------- */
+  .chart-card {
+    background: var(--card);
+    border: 2px solid var(--line);
+    border-radius: 18px;
+    padding: 22px 32px 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-height: 0;
+    position: relative;
+  }
+  .chart-tag {
+    position: absolute;
+    top: 14px;
+    right: 18px;
+    background: var(--ink);
+    color: #fff;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    padding: 5px 10px;
+    border-radius: 999px;
+  }
+  .chart-title {
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .funnel {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-height: 0;
+  }
+
+  .step {
+    display: grid;
+    grid-template-columns: 48px 1fr 220px;
+    gap: 16px;
+    align-items: center;
+  }
+  .step-num {
+    width: 48px; height: 48px;
+    border-radius: 50%;
+    background: var(--paper);
+    border: 2px solid var(--line);
+    display: flex; align-items: center; justify-content: center;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--muted);
+  }
+  .step.s1 .step-num { color: var(--good); border-color: var(--good); background: var(--good-bg); }
+  .step.s2 .step-num { color: var(--warn); border-color: var(--warn); background: var(--warn-bg); }
+  .step.s3 .step-num { color: var(--bad);  border-color: var(--bad);  background: var(--bad-bg); }
+
+  .bar-track {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    height: 52px;
+    position: relative;
+    overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%;
+    border-radius: 999px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 20px;
+    color: #fff;
+    font-weight: 800;
+  }
+  .bar-fill .pct {
+    font-size: 26px;
+    letter-spacing: -0.03em;
+  }
+  .bar-fill .label {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    opacity: 0.95;
+  }
+  .step.s1 .bar-fill { background: var(--good); width: 100%; }
+  .step.s2 .bar-fill { background: var(--warn); width: 70%; }
+  .step.s3 .bar-fill { background: var(--bad);  width: 15%; padding: 0 12px; }
+  .step.s3 .bar-fill .label { display: none; }
+
+  .step-note {
+    font-size: 12.5px;
+    color: var(--muted);
+    line-height: 1.35;
+    font-weight: 500;
+  }
+  .step-note b {
+    color: var(--ink);
+    font-weight: 700;
+    display: block;
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-bottom: 2px;
+  }
+  .step-note .punch {
+    color: var(--bad);
+    font-weight: 800;
+  }
+
+  /* Leak rows between steps */
+  .leak {
+    display: grid;
+    grid-template-columns: 48px 1fr 220px;
+    gap: 16px;
+    align-items: center;
+    padding: 2px 0;
+  }
+  .leak-arrow {
+    width: 48px;
+    text-align: center;
+    color: var(--bad);
+    font-size: 16px;
+    font-weight: 900;
+  }
+  .leak-line {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border: 2px dashed var(--bad);
+    padding: 6px 16px;
+    background: var(--bad-bg);
+    border-radius: 10px;
+  }
+  .leak-amount {
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--bad);
+    letter-spacing: -0.02em;
+    flex-shrink: 0;
+  }
+  .leak-cause {
+    font-size: 13px;
+    color: var(--ink-2);
+    font-weight: 600;
+  }
+  .leak-cause b { color: var(--bad); font-weight: 800; }
+
+  /* ---------- Footer ---------- */
+  .foot {
+    background: var(--ink);
+    color: #fff;
+    border-radius: 16px;
+    padding: 18px 30px;
+    text-align: center;
+    font-size: 19px;
+    font-weight: 600;
+    letter-spacing: -0.005em;
+  }
+  .foot .hl {
+    background: var(--highlight);
+    color: var(--ink);
+    padding: 2px 9px;
+    border-radius: 5px;
+    font-weight: 800;
+  }
+
+  @media (max-width: 1100px) {
+    .frame { aspect-ratio: auto; padding: 24px 20px; }
+    h1 { font-size: 36px; }
+    .counts { grid-template-columns: 1fr 1fr; }
+    .step, .leak { grid-template-columns: 40px 1fr; }
+    .step-note { display: none; }
+  }
+</style>
+</head>
+<body>
+  <div class="stage">
+    <div class="frame">
+
+      <!-- Header -->
+      <div class="head">
+        <div class="eyebrow">Ad landing pages — one rule</div>
+        <h1>Kill the nav. Kill the footer. <span class="mark">One CTA.</span></h1>
+        <div class="subhead">Paid traffic has <strong>one job</strong>: <span class="o">fill the form</span> or <span class="o">call the number</span>. <span class="x">An About-page click isn't a conversion. A TOS click isn't a conversion.</span> Both are leaks.</div>
+        <div class="scope"><span class="scope-dot"></span>Paid landing pages only — your homepage still gets nav &amp; footer</div>
+      </div>
+
+      <div class="body">
+
+        <!-- What counts as a conversion vs what doesn't -->
+        <div class="counts">
+          <div class="count yes">
+            <div class="icon">✓</div>
+            <div class="text">
+              <div class="name">Form fill</div>
+              <div class="sub">This is the conversion</div>
+            </div>
+          </div>
+          <div class="count yes">
+            <div class="icon">✓</div>
+            <div class="text">
+              <div class="name">Phone call</div>
+              <div class="sub">This is the conversion</div>
+            </div>
+          </div>
+          <div class="count no">
+            <div class="icon">✕</div>
+            <div class="text">
+              <div class="name">About page</div>
+              <div class="sub">Not a conversion — leak</div>
+            </div>
+          </div>
+          <div class="count no">
+            <div class="icon">✕</div>
+            <div class="text">
+              <div class="name">Terms / Footer link</div>
+              <div class="sub">Not a conversion — leak</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Funnel chart -->
+        <div class="chart-card">
+          <div class="chart-tag">Cost of the extra click</div>
+          <div class="chart-title">What one extra nav click does to paid traffic</div>
+
+          <div class="funnel">
+
+            <!-- Step 1 -->
+            <div class="step s1">
+              <div class="step-num">1</div>
+              <div class="bar-track">
+                <div class="bar-fill">
+                  <span class="label">Land on page</span>
+                  <span class="pct">100%</span>
+                </div>
+              </div>
+              <div class="step-note">
+                <b>Direct path</b>
+                Stripped page. One CTA.
+              </div>
+            </div>
+
+            <!-- Leak 1 -->
+            <div class="leak">
+              <div class="leak-arrow">↓</div>
+              <div class="leak-line">
+                <span class="leak-amount">−30%</span>
+                <span class="leak-cause"><b>Wander off</b> to the About page instead of converting.</span>
+              </div>
+              <div></div>
+            </div>
+
+            <!-- Step 2 -->
+            <div class="step s2">
+              <div class="step-num">2</div>
+              <div class="bar-track">
+                <div class="bar-fill">
+                  <span class="label">Go to the About page</span>
+                  <span class="pct">70%</span>
+                </div>
+              </div>
+              <div class="step-note">
+                <b>+1 click</b>
+                Reading "About" instead of converting.
+              </div>
+            </div>
+
+            <!-- Leak 2 -->
+            <div class="leak">
+              <div class="leak-arrow">↓</div>
+              <div class="leak-line">
+                <span class="leak-amount">−55%</span>
+                <span class="leak-cause"><b>Never return</b> to convert. Once they leave, they're gone.</span>
+              </div>
+              <div></div>
+            </div>
+
+            <!-- Step 3 -->
+            <div class="step s3">
+              <div class="step-num">3</div>
+              <div class="bar-track">
+                <div class="bar-fill">
+                  <span class="pct">15%</span>
+                </div>
+              </div>
+              <div class="step-note">
+                <b>Convert</b>
+                <span class="punch">85% — gone.</span>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Footer -->
+      <div class="foot">
+        On an ad page, every link is a leak. <span class="hl">Form fill or phone call. That's the only success state.</span>
+      </div>
+
+    </div>
+  </div>
+</body>
+</html>

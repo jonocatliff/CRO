@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Split testing — variants compete, winner ships</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #fdf6ec;
+    --card: #ffffff;
+    --ink: #0a0a0a;
+    --ink-2: #1f2937;
+    --muted: #6b7280;
+    --line: #e9e1d3;
+    --paper: #fafaf6;
+
+    --good: #16a34a;
+    --good-bg: #dcfce7;
+    --good-soft: #86efac;
+
+    --warn: #f59e0b;
+    --warn-bg: #fef3c7;
+
+    --bad:  #dc2626;
+    --bad-bg: #fee2e2;
+
+    --highlight: #fde68a;
+  }
+
+  html, body {
+    height: 100%;
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  .stage {
+    width: 100vw;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 3vh 3vw;
+  }
+
+  .frame {
+    width: 100%;
+    max-width: 1760px;
+    aspect-ratio: 16 / 9;
+    padding: 36px 56px 30px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  /* ---------- Header ---------- */
+  .head { text-align: center; }
+  .eyebrow {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+  h1 {
+    font-size: 56px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1;
+  }
+  h1 .mark {
+    background: linear-gradient(180deg, transparent 60%, var(--highlight) 60%);
+    padding: 0 12px;
+  }
+  .subhead {
+    margin-top: 12px;
+    font-size: 18px;
+    color: var(--ink-2);
+    font-weight: 500;
+    max-width: 92ch;
+    margin-left: auto;
+    margin-right: auto;
+    line-height: 1.4;
+  }
+  .subhead strong { font-weight: 700; color: var(--ink); }
+
+  /* ---------- Body ---------- */
+  .body {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1.5fr 1fr;
+    gap: 22px;
+    min-height: 0;
+  }
+
+  .panel {
+    background: var(--card);
+    border: 2px solid var(--line);
+    border-radius: 18px;
+    padding: 16px 20px;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow: hidden;
+    min-height: 0;
+  }
+  .panel.leader { border-color: var(--good); box-shadow: 0 30px 70px -32px rgba(22,163,74,0.4); }
+
+  .panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+  .panel-title {
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .panel.leader .panel-title { color: var(--good); }
+  .panel-tag {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--ink);
+    color: #fff;
+  }
+  .panel.leader .panel-tag { background: var(--good); }
+
+  /* ---------- Leaderboard ---------- */
+  .board {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-height: 0;
+  }
+  .row {
+    display: grid;
+    grid-template-columns: 36px 1fr 100px 80px;
+    gap: 10px;
+    align-items: center;
+    padding: 6px 8px;
+    border-radius: 8px;
+  }
+  .row.win { background: var(--good-bg); border: 1.5px solid var(--good); }
+
+  .badge {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 14px;
+    font-weight: 800;
+    color: #fff;
+    flex-shrink: 0;
+  }
+  .badge.b1 { background: #94a3b8; }
+  .badge.b2 { background: #f59e0b; }
+  .badge.b3 { background: #16a34a; box-shadow: 0 0 0 3px rgba(22,163,74,0.18); }
+  .badge.b4 { background: #94a3b8; }
+  .badge.b5 { background: #94a3b8; }
+  .badge.b6 { background: #94a3b8; }
+  .badge.b7 { background: #94a3b8; }
+
+  .row .desc {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+  .desc .name {
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--ink);
+    letter-spacing: -0.01em;
+  }
+  .desc .note {
+    font-size: 11px;
+    color: var(--muted);
+    font-weight: 600;
+    line-height: 1.3;
+  }
+  .row.win .desc .name { color: var(--good); }
+
+  .bar-track {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    height: 18px;
+    overflow: hidden;
+    position: relative;
+  }
+  .bar-fill {
+    height: 100%;
+    border-radius: 999px;
+  }
+  .row .pct {
+    text-align: right;
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--ink-2);
+    letter-spacing: -0.02em;
+    line-height: 1;
+  }
+  .row.win .pct { color: var(--good); font-size: 20px; }
+
+  /* Bar widths and colors */
+  .row[data-pct="4.2"]  .bar-fill { width: 21%;  background: #cbd5e1; }
+  .row[data-pct="5.5"]  .bar-fill { width: 28%;  background: #cbd5e1; }
+  .row[data-pct="6.8"]  .bar-fill { width: 34%;  background: #cbd5e1; }
+  .row[data-pct="8.1"]  .bar-fill { width: 41%;  background: #cbd5e1; }
+  .row[data-pct="11.3"] .bar-fill { width: 57%;  background: #f59e0b; }
+  .row[data-pct="12.4"] .bar-fill { width: 63%;  background: #f59e0b; }
+  .row[data-pct="19.7"] .bar-fill { width: 100%; background: var(--good); }
+
+  /* Funnel pointer to /thank-you */
+  .converge {
+    margin-top: 8px;
+    background: var(--ink);
+    color: #fff;
+    border-radius: 10px;
+    padding: 10px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .converge .left {
+    font-size: 12px;
+    font-weight: 700;
+    color: rgba(255,255,255,0.85);
+    letter-spacing: -0.005em;
+    line-height: 1.35;
+  }
+  .converge .left b { color: var(--highlight); font-weight: 800; }
+  .converge .url {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--highlight);
+    background: rgba(253,230,138,0.12);
+    border: 1px solid rgba(253,230,138,0.25);
+    border-radius: 6px;
+    padding: 6px 12px;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+  }
+
+  /* ---------- Right column: priority + stat ---------- */
+  .priority-panel {
+    background: var(--card);
+    border: 2px solid var(--line);
+    border-radius: 18px;
+    padding: 16px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-height: 0;
+  }
+  .pp-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 4px;
+  }
+  .pp-title {
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .pp-tag {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--ink);
+    color: var(--highlight);
+  }
+
+  .tier {
+    background: var(--paper);
+    border: 1.5px solid var(--line);
+    border-radius: 12px;
+    padding: 10px 14px;
+    display: grid;
+    grid-template-columns: 36px 1fr;
+    gap: 12px;
+    align-items: start;
+  }
+  .tier.t1 { background: var(--good-bg); border-color: var(--good); }
+  .tier.t2 { background: var(--warn-bg); border-color: var(--warn); }
+  .tier.t3 { background: var(--bad-bg); border-color: rgba(220,38,38,0.4); opacity: 0.92; }
+
+  .tier .num {
+    width: 36px; height: 36px;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 16px;
+    font-weight: 800;
+    color: #fff;
+  }
+  .tier.t1 .num { background: var(--good); }
+  .tier.t2 .num { background: var(--warn); }
+  .tier.t3 .num { background: var(--bad); }
+
+  .tier h3 {
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+    margin-bottom: 4px;
+  }
+  .tier .examples {
+    font-size: 12px;
+    color: var(--ink-2);
+    font-weight: 600;
+    line-height: 1.45;
+  }
+  .tier .examples b { color: var(--ink); font-weight: 800; }
+  .tier.t3 .examples { text-decoration: line-through; text-decoration-color: rgba(220,38,38,0.5); }
+
+  .stat-50 {
+    margin-top: auto;
+    background: var(--ink);
+    color: #fff;
+    border-radius: 12px;
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .stat-50 .num {
+    font-size: 38px;
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    line-height: 1;
+    color: var(--highlight);
+    flex-shrink: 0;
+  }
+  .stat-50 .lbl {
+    font-size: 12.5px;
+    color: rgba(255,255,255,0.92);
+    line-height: 1.35;
+    font-weight: 600;
+  }
+  .stat-50 .lbl b { color: var(--highlight); font-weight: 800; }
+
+  /* ---------- Footer ---------- */
+  .foot {
+    background: var(--ink);
+    color: #fff;
+    border-radius: 16px;
+    padding: 16px 28px;
+    text-align: center;
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: -0.005em;
+  }
+  .foot .hl {
+    background: var(--highlight);
+    color: var(--ink);
+    padding: 2px 9px;
+    border-radius: 5px;
+    font-weight: 800;
+  }
+
+  @media (max-width: 1100px) {
+    .frame { aspect-ratio: auto; padding: 24px 20px; }
+    h1 { font-size: 36px; }
+    .body { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+  <div class="stage">
+    <div class="frame">
+
+      <!-- Header -->
+      <div class="head">
+        <div class="eyebrow">Split testing</div>
+        <h1>Variants compete. <span class="mark">The winner ships.</span></h1>
+        <div class="subhead">Build A, B, C, D, E, F, G. Route them all to <strong>/thank-you</strong>. Track <strong>conversions ÷ visitors</strong> per variant. Pick the winner. Repeat.</div>
+      </div>
+
+      <div class="body">
+
+        <!-- LEFT: Leaderboard -->
+        <div class="panel leader">
+          <div class="panel-head">
+            <div class="panel-title">7 variants · 14 days · same traffic</div>
+            <div class="panel-tag">Winner: E</div>
+          </div>
+
+          <div class="board">
+
+            <div class="row" data-pct="4.2">
+              <div class="badge b1">A</div>
+              <div class="desc">
+                <div class="name">Original</div>
+                <div class="note">Long page, no video, form on /contact</div>
+              </div>
+              <div class="bar-track"><div class="bar-fill"></div></div>
+              <div class="pct">4.2%</div>
+            </div>
+
+            <div class="row" data-pct="5.5">
+              <div class="badge b2">B</div>
+              <div class="desc">
+                <div class="name">New headline</div>
+                <div class="note">Same page, sharper benefit promise</div>
+              </div>
+              <div class="bar-track"><div class="bar-fill"></div></div>
+              <div class="pct">5.5%</div>
+            </div>
+
+            <div class="row" data-pct="6.8">
+              <div class="badge b1">C</div>
+              <div class="desc">
+                <div class="name">Long-form</div>
+                <div class="note">Adds 6 more sections + FAQ</div>
+              </div>
+              <div class="bar-track"><div class="bar-fill"></div></div>
+              <div class="pct">6.8%</div>
+            </div>
+
+            <div class="row" data-pct="8.1">
+              <div class="badge b1">D</div>
+              <div class="desc">
+                <div class="name">Bullet-heavy</div>
+                <div class="note">Less prose, more scannable</div>
+              </div>
+              <div class="bar-track"><div class="bar-fill"></div></div>
+              <div class="pct">8.1%</div>
+            </div>
+
+            <div class="row win" data-pct="19.7">
+              <div class="badge b3">E</div>
+              <div class="desc">
+                <div class="name">Short page · founder video · form above fold</div>
+                <div class="note">Stripped nav · 9 video testimonials · sticky mobile CTA</div>
+              </div>
+              <div class="bar-track"><div class="bar-fill"></div></div>
+              <div class="pct">19.7%</div>
+            </div>
+
+            <div class="row" data-pct="5.5">
+              <div class="badge b1">F</div>
+              <div class="desc">
+                <div class="name">Variant E + price table</div>
+                <div class="note">Added pricing — leaked friction</div>
+              </div>
+              <div class="bar-track"><div class="bar-fill"></div></div>
+              <div class="pct">5.5%</div>
+            </div>
+
+            <div class="row" data-pct="11.3">
+              <div class="badge b2">G</div>
+              <div class="desc">
+                <div class="name">Variant E + chat widget</div>
+                <div class="note">Cannibalized form-fills — runner-up</div>
+              </div>
+              <div class="bar-track"><div class="bar-fill"></div></div>
+              <div class="pct">11.3%</div>
+            </div>
+
+          </div>
+
+          <!-- Convergence to /thank-you -->
+          <div class="converge">
+            <div class="left">All 7 variants route to <b>one /thank-you page</b>. That's how you measure conversions per variant cleanly.</div>
+            <div class="url">/thank-you</div>
+          </div>
+
+        </div>
+
+        <!-- RIGHT: Test priority + stat -->
+        <div class="priority-panel">
+          <div class="pp-head">
+            <div class="pp-title">What to test first</div>
+            <div class="pp-tag">Big rocks → small rocks</div>
+          </div>
+
+          <div class="tier t1">
+            <div class="num">1</div>
+            <div>
+              <h3>Structural changes</h3>
+              <div class="examples">
+                <b>Long page vs short.</b> Form placement. Video vs no video. Section order. Stripped nav vs full nav.
+              </div>
+            </div>
+          </div>
+
+          <div class="tier t2">
+            <div class="num">2</div>
+            <div>
+              <h3>Copy &amp; offer</h3>
+              <div class="examples">
+                Headline. <b>Value prop.</b> CTA wording. Risk-reversal language. Social-proof quote selection.
+              </div>
+            </div>
+          </div>
+
+          <div class="tier t3">
+            <div class="num">✕</div>
+            <div>
+              <h3>Skip these (until 5M+ visitors)</h3>
+              <div class="examples">
+                Button color. <b>Border radius.</b> Font weight. Whitespace by 4px. Hex shades.
+              </div>
+            </div>
+          </div>
+
+          <div class="stat-50">
+            <div class="num">50+</div>
+            <div class="lbl"><b>landing-page tests</b> to reach the top 1%. The first 10 explain everything you'll find — keep going.</div>
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- Footer -->
+      <div class="foot">
+        Always be testing. <span class="hl">Big rocks first</span>, small rocks last, pebbles never.
+      </div>
+
+    </div>
+  </div>
+</body>
+</html>

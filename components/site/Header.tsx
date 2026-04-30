@@ -1,6 +1,5 @@
 import Link from "next/link";
 import Logo from "./Logo";
-import VersionSwitcher from "./VersionSwitcher";
 import { business } from "@/lib/business";
 
 export default function Header() {
@@ -11,17 +10,15 @@ export default function Header() {
           <Logo />
         </Link>
 
-        <VersionSwitcher />
-
         <div className="flex items-center gap-2">
           <a
             href={`tel:${business.phoneE164}`}
-            className="hidden text-sm font-semibold text-ink/80 hover:text-ink md:inline"
+            className="hidden text-sm font-semibold text-ink/80 hover:text-ink lg:inline"
           >
             {business.phone}
           </a>
-          <a href={`tel:${business.phoneE164}`} className="btn-brand md:hidden">
-            Call
+          <a href={`tel:${business.phoneE164}`} className="btn-brand">
+            Call now
           </a>
         </div>
       </div>

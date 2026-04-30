@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>The data is the only honest voice</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #fdf6ec;
+    --card: #ffffff;
+    --ink: #0a0a0a;
+    --ink-2: #1f2937;
+    --muted: #6b7280;
+    --line: #e9e1d3;
+    --paper: #fafaf6;
+
+    --good: #16a34a;
+    --good-bg: #dcfce7;
+    --good-soft: #86efac;
+
+    --bad: #dc2626;
+    --bad-bg: #fee2e2;
+
+    --highlight: #fde68a;
+  }
+
+  html, body {
+    height: 100%;
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  .stage {
+    width: 100vw;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 3vh 3vw;
+  }
+
+  .frame {
+    width: 100%;
+    max-width: 1760px;
+    aspect-ratio: 16 / 9;
+    padding: 40px 56px 32px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  /* ---------- Header ---------- */
+  .head { text-align: center; }
+  .eyebrow {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 12px;
+  }
+  h1 {
+    font-size: 60px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1;
+  }
+  h1 .mark {
+    background: linear-gradient(180deg, transparent 60%, var(--highlight) 60%);
+    padding: 0 12px;
+  }
+  .subhead {
+    margin-top: 14px;
+    font-size: 19px;
+    color: var(--ink-2);
+    font-weight: 500;
+    max-width: 92ch;
+    margin-left: auto;
+    margin-right: auto;
+    line-height: 1.4;
+  }
+  .subhead strong { font-weight: 700; color: var(--ink); }
+
+  /* ---------- Body ---------- */
+  .body {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1fr 1.1fr;
+    gap: 22px;
+    min-height: 0;
+  }
+
+  /* LEFT — voices that don't know */
+  .voices-card {
+    background: var(--card);
+    border: 2px solid var(--line);
+    border-radius: 18px;
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-height: 0;
+    position: relative;
+  }
+  .voices-h {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 4px;
+  }
+  .voices-title {
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .voices-tag {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--bad-bg);
+    color: var(--bad);
+    border: 1px solid rgba(220,38,38,0.3);
+  }
+
+  .voices-grid {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    min-height: 0;
+  }
+  .voice {
+    background: var(--paper);
+    border: 1.5px dashed rgba(220,38,38,0.3);
+    border-radius: 12px;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    position: relative;
+    opacity: 0.92;
+  }
+  .voice::after {
+    content: "?";
+    position: absolute;
+    top: 8px;
+    right: 12px;
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    background: var(--bad-bg);
+    color: var(--bad);
+    border: 1.5px solid var(--bad);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 900;
+    font-size: 13px;
+  }
+  .voice .who {
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+  }
+  .voice .quote {
+    font-size: 12px;
+    color: var(--ink-2);
+    line-height: 1.4;
+    font-weight: 500;
+    font-style: italic;
+  }
+  .voice .quote::before { content: "\201C"; }
+  .voice .quote::after  { content: "\201D"; }
+
+  .ceiling-bar {
+    background: var(--ink);
+    color: #fff;
+    border-radius: 10px;
+    padding: 10px 14px;
+    margin-top: auto;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  .ceiling-bar .pct {
+    background: var(--bad);
+    color: #fff;
+    padding: 3px 9px;
+    border-radius: 5px;
+    font-weight: 800;
+    flex-shrink: 0;
+  }
+  .ceiling-bar .right { color: rgba(255,255,255,0.85); }
+  .ceiling-bar .right b { color: var(--highlight); font-weight: 800; }
+
+  /* RIGHT — data panel */
+  .data-card {
+    background: var(--card);
+    border: 2px solid var(--good);
+    border-radius: 18px;
+    padding: 18px 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-height: 0;
+    box-shadow: 0 30px 70px -32px rgba(22,163,74,0.4);
+    position: relative;
+  }
+  .data-h {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .data-title {
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--good);
+  }
+  .data-tag {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--good);
+    color: #fff;
+  }
+  .data-tag::before { content: "✓ "; font-weight: 900; }
+
+  .data-headline {
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+    color: var(--ink);
+  }
+  .data-headline em {
+    font-style: normal;
+    background: var(--highlight);
+    padding: 0 6px;
+  }
+
+  /* Mini chart */
+  .chart {
+    flex: 1;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 14px 18px;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .chart-h {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+  }
+  .chart-h .label {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .chart-h .legend {
+    display: flex;
+    gap: 12px;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--ink-2);
+  }
+  .chart-h .legend span::before {
+    content: "";
+    display: inline-block;
+    width: 9px; height: 9px;
+    border-radius: 50%;
+    margin-right: 5px;
+    vertical-align: middle;
+  }
+  .chart-h .legend .a::before { background: var(--good); }
+  .chart-h .legend .b::before { background: #cbd5e1; }
+
+  .chart-svg {
+    flex: 1;
+    min-height: 0;
+  }
+  .chart-svg svg { width: 100%; height: 100%; display: block; }
+
+  .verdict {
+    background: var(--good-bg);
+    border: 1.5px solid var(--good);
+    border-radius: 10px;
+    padding: 10px 14px;
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 12px;
+    align-items: center;
+  }
+  .verdict-icon {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    background: var(--good);
+    color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+    font-weight: 900;
+  }
+  .verdict-text {
+    font-size: 13.5px;
+    color: var(--ink);
+    font-weight: 700;
+    line-height: 1.3;
+  }
+  .verdict-text b { color: var(--good); font-weight: 800; }
+  .verdict-num {
+    font-size: 26px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    color: var(--good);
+    line-height: 1;
+  }
+
+  /* ---------- Footer ---------- */
+  .foot {
+    background: var(--ink);
+    color: #fff;
+    border-radius: 16px;
+    padding: 18px 30px;
+    text-align: center;
+    font-size: 19px;
+    font-weight: 600;
+    letter-spacing: -0.005em;
+  }
+  .foot .hl {
+    background: var(--highlight);
+    color: var(--ink);
+    padding: 2px 9px;
+    border-radius: 5px;
+    font-weight: 800;
+  }
+
+  @media (max-width: 1100px) {
+    .frame { aspect-ratio: auto; padding: 24px 20px; }
+    h1 { font-size: 38px; }
+    .body { grid-template-columns: 1fr; }
+    .voices-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+  <div class="stage">
+    <div class="frame">
+
+      <!-- Header -->
+      <div class="head">
+        <div class="eyebrow">Before we test anything</div>
+        <h1>Nobody knows your formula. <span class="mark">Only the data does.</span></h1>
+        <div class="subhead">Copy every tip in this video and you might still cap at 5%. There's <strong>no universal winning formula</strong> across every country, industry, audience. The data is the only voice in the room that knows your business.</div>
+      </div>
+
+      <div class="body">
+
+        <!-- LEFT: voices that don't know -->
+        <div class="voices-card">
+          <div class="voices-h">
+            <div class="voices-title">Sources that don't know your formula</div>
+            <div class="voices-tag">Opinions, not answers</div>
+          </div>
+
+          <div class="voices-grid">
+            <div class="voice">
+              <div class="who">You</div>
+              <div class="quote">I think bullet points convert better. Maybe?</div>
+            </div>
+            <div class="voice">
+              <div class="who">Your friends</div>
+              <div class="quote">My buddy says you need a chat widget on every page.</div>
+            </div>
+            <div class="voice">
+              <div class="who">The internet</div>
+              <div class="quote">10 conversion tricks that work in every industry!!</div>
+            </div>
+            <div class="voice">
+              <div class="who">Even this video</div>
+              <div class="quote">These rules get most pages to ~5%. Then the work starts.</div>
+            </div>
+          </div>
+
+          <div class="ceiling-bar">
+            <span class="pct">~5%</span>
+            <span class="right">is the <b>ceiling</b> the playbook alone reaches. Past that, you need data.</span>
+          </div>
+        </div>
+
+        <!-- RIGHT: data -->
+        <div class="data-card">
+          <div class="data-h">
+            <div class="data-title">Your data</div>
+            <div class="data-tag">Definitive</div>
+          </div>
+
+          <div class="data-headline">It tells you exactly <em>what works</em>, in <em>your</em> industry, for <em>your</em> audience.</div>
+
+          <div class="chart">
+            <div class="chart-h">
+              <div class="label">Variant E vs Variant A · 14 days</div>
+              <div class="legend">
+                <span class="a">Variant E</span>
+                <span class="b">Variant A</span>
+              </div>
+            </div>
+            <div class="chart-svg">
+              <svg viewBox="0 0 600 240" preserveAspectRatio="none">
+                <!-- gridlines -->
+                <line x1="0" y1="60"  x2="600" y2="60"  stroke="#e9e1d3" stroke-width="1" stroke-dasharray="3,4"/>
+                <line x1="0" y1="120" x2="600" y2="120" stroke="#e9e1d3" stroke-width="1" stroke-dasharray="3,4"/>
+                <line x1="0" y1="180" x2="600" y2="180" stroke="#e9e1d3" stroke-width="1" stroke-dasharray="3,4"/>
+
+                <!-- Variant A (loser) - flat around 4% -->
+                <path d="M 0 200 L 50 196 L 100 202 L 150 198 L 200 200 L 250 196 L 300 198 L 350 200 L 400 196 L 450 198 L 500 200 L 550 196 L 600 200"
+                      fill="none" stroke="#cbd5e1" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+
+                <!-- Variant E (winner) - climbing -->
+                <path d="M 0 200 L 50 188 L 100 174 L 150 158 L 200 138 L 250 122 L 300 100 L 350 82 L 400 70 L 450 58 L 500 50 L 550 42 L 600 36"
+                      fill="none" stroke="#16a34a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+
+                <!-- End-point dots -->
+                <circle cx="600" cy="200" r="6" fill="#cbd5e1"/>
+                <circle cx="600" cy="36"  r="7" fill="#16a34a" stroke="#dcfce7" stroke-width="3"/>
+
+                <!-- Axis labels -->
+                <text x="0" y="232" font-family="Inter, sans-serif" font-size="12" fill="#6b7280" font-weight="700">Day 1</text>
+                <text x="600" y="232" font-family="Inter, sans-serif" font-size="12" fill="#6b7280" font-weight="700" text-anchor="end">Day 14</text>
+              </svg>
+            </div>
+          </div>
+
+          <div class="verdict">
+            <div class="verdict-icon">✓</div>
+            <div class="verdict-text">Variant E wins by <b>p &lt; 0.001</b>. Not opinion. Math.</div>
+            <div class="verdict-num">+372%</div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Footer -->
+      <div class="foot">
+        Tips get you started. <span class="hl">Data gets you to the top 1%.</span> Test, measure, repeat.
+      </div>
+
+    </div>
+  </div>
+</body>
+</html>

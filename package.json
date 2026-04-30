@@ -10,6 +10,7 @@
   },
   "dependencies": {
     "next": "^15.5.15",
+    "posthog-js": "^1.372.5",
     "react": "^19.2.5",
     "react-dom": "^19.2.5"
   },

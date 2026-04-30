@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>FAQ — handle the real objections</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #fdf6ec;
+    --card: #ffffff;
+    --ink: #0a0a0a;
+    --ink-2: #1f2937;
+    --muted: #6b7280;
+    --line: #e9e1d3;
+    --paper: #fafaf6;
+
+    --good: #16a34a;
+    --good-bg: #dcfce7;
+    --good-soft: #86efac;
+
+    --bad: #dc2626;
+    --bad-bg: #fee2e2;
+
+    --accent: #7c3aed;
+    --accent-bg: #f3e8ff;
+
+    --highlight: #fde68a;
+  }
+
+  html, body {
+    height: 100%;
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  .stage {
+    width: 100vw;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 3vh 3vw;
+  }
+
+  .frame {
+    width: 100%;
+    max-width: 1760px;
+    aspect-ratio: 16 / 9;
+    padding: 38px 56px 30px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  /* ---------- Header ---------- */
+  .head { text-align: center; }
+  .eyebrow {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+  h1 {
+    font-size: 56px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1;
+  }
+  h1 .mark {
+    background: linear-gradient(180deg, transparent 60%, var(--highlight) 60%);
+    padding: 0 12px;
+  }
+  .subhead {
+    margin-top: 12px;
+    font-size: 18px;
+    color: var(--ink-2);
+    font-weight: 500;
+    max-width: 92ch;
+    margin-left: auto;
+    margin-right: auto;
+    line-height: 1.4;
+  }
+  .subhead strong { font-weight: 700; color: var(--ink); }
+
+  /* ---------- Body ---------- */
+  .body {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: 22px;
+    min-height: 0;
+  }
+
+  .panel {
+    background: var(--card);
+    border: 2px solid var(--line);
+    border-radius: 18px;
+    padding: 16px 20px;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow: hidden;
+    min-height: 0;
+  }
+  .panel.faq { border-color: var(--good); box-shadow: 0 30px 70px -32px rgba(22,163,74,0.4); }
+
+  .panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .panel-title {
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .panel.faq .panel-title { color: var(--good); }
+  .panel-tag {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--good);
+    color: #fff;
+  }
+
+  /* ---------- FAQ list ---------- */
+  .faq-list {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .faq-item {
+    background: var(--paper);
+    border: 1.5px solid var(--line);
+    border-radius: 10px;
+    padding: 10px 14px;
+    display: grid;
+    grid-template-columns: 22px 1fr auto;
+    gap: 12px;
+    align-items: center;
+  }
+  .faq-icon {
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    background: var(--good);
+    color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px;
+    font-weight: 900;
+    line-height: 1;
+  }
+  .faq-q {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--ink);
+    letter-spacing: -0.01em;
+    line-height: 1.25;
+  }
+  .faq-q b {
+    color: var(--bad);
+    font-weight: 700;
+  }
+  .faq-pill {
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--good);
+    background: var(--good-bg);
+    border: 1px solid var(--good-soft);
+    padding: 3px 9px;
+    border-radius: 999px;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+  }
+
+  .real-tag {
+    background: var(--ink);
+    color: var(--highlight);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    padding: 5px 10px;
+    border-radius: 999px;
+    align-self: flex-start;
+    margin-top: 8px;
+  }
+
+  .footer-strip {
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px dashed var(--line);
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+    letter-spacing: -0.005em;
+    line-height: 1.4;
+  }
+  .footer-strip b { color: var(--bad); font-weight: 800; }
+
+  /* ---------- Right column: stats ---------- */
+  .stats-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    flex: 1;
+    min-height: 0;
+  }
+  .stat {
+    background: #fff;
+    border: 2px solid var(--line);
+    border-radius: 14px;
+    padding: 14px 18px;
+  }
+  .stat.big {
+    border-color: var(--good);
+    background: linear-gradient(180deg, var(--good-bg), #fff 65%);
+  }
+  .stat.frame {
+    background: var(--ink);
+    color: #fff;
+    border-color: var(--ink);
+  }
+
+  .stat-eyebrow {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  .stat.big .stat-eyebrow { color: var(--good); }
+  .stat.frame .stat-eyebrow { color: var(--highlight); }
+
+  .stat-num {
+    font-size: 38px;
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    line-height: 1;
+    color: var(--ink);
+  }
+  .stat.big .stat-num { color: var(--good); }
+  .stat.frame .stat-num { color: var(--highlight); }
+
+  .stat-lbl {
+    margin-top: 6px;
+    font-size: 12.5px;
+    color: var(--ink-2);
+    line-height: 1.4;
+    font-weight: 600;
+  }
+  .stat.frame .stat-lbl { color: rgba(255,255,255,0.85); }
+  .stat-lbl b { color: var(--ink); font-weight: 800; }
+  .stat.frame .stat-lbl b { color: var(--highlight); font-weight: 800; }
+
+  .rule-box {
+    background: var(--paper);
+    border: 1px dashed var(--line);
+    border-radius: 12px;
+    padding: 12px 16px;
+    margin-top: auto;
+  }
+  .rule-h {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--bad);
+    margin-bottom: 6px;
+  }
+  .rule {
+    display: grid;
+    grid-template-columns: 22px 1fr;
+    gap: 10px;
+    font-size: 13px;
+    color: var(--ink-2);
+    line-height: 1.35;
+    font-weight: 600;
+    padding: 3px 0;
+  }
+  .rule.no::before {
+    content: "✕";
+    color: var(--bad);
+    font-weight: 900;
+    font-size: 14px;
+    text-align: center;
+  }
+  .rule.yes::before {
+    content: "✓";
+    color: var(--good);
+    font-weight: 900;
+    font-size: 14px;
+    text-align: center;
+  }
+  .rule b { color: var(--ink); font-weight: 800; }
+
+  /* ---------- Footer ---------- */
+  .foot {
+    background: var(--ink);
+    color: #fff;
+    border-radius: 16px;
+    padding: 16px 28px;
+    text-align: center;
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: -0.005em;
+  }
+  .foot .hl {
+    background: var(--highlight);
+    color: var(--ink);
+    padding: 2px 9px;
+    border-radius: 5px;
+    font-weight: 800;
+  }
+
+  @media (max-width: 1100px) {
+    .frame { aspect-ratio: auto; padding: 24px 20px; }
+    h1 { font-size: 36px; }
+    .body { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+  <div class="stage">
+    <div class="frame">
+
+      <!-- Header -->
+      <div class="head">
+        <div class="eyebrow">FAQ section · objection handling</div>
+        <h1>Answer the question. <span class="mark">In their head.</span></h1>
+        <div class="subhead">Map the <strong>real reasons</strong> they wouldn't fill out the form — price, timing, risk, trust — and answer each one before they ask. <strong>No filler. No "how long have you been in business?".</strong></div>
+      </div>
+
+      <div class="body">
+
+        <!-- LEFT: real objections -->
+        <div class="panel faq">
+          <div class="panel-head">
+            <div class="panel-title">The 6 real objections (landscaping example)</div>
+            <div class="panel-tag">Skim-friendly</div>
+          </div>
+
+          <div class="faq-list">
+            <div class="faq-item">
+              <div class="faq-icon">?</div>
+              <div class="faq-q">"What's this <b>actually</b> going to cost me?"</div>
+              <div class="faq-pill">$4–35k ranges</div>
+            </div>
+            <div class="faq-item">
+              <div class="faq-icon">?</div>
+              <div class="faq-q">"What if my plants die after install?"</div>
+              <div class="faq-pill">1-yr warranty</div>
+            </div>
+            <div class="faq-item">
+              <div class="faq-icon">?</div>
+              <div class="faq-q">"How fast can you actually start?"</div>
+              <div class="faq-pill">7–10 days</div>
+            </div>
+            <div class="faq-item">
+              <div class="faq-icon">?</div>
+              <div class="faq-q">"Are you <b>actually</b> licensed and insured?"</div>
+              <div class="faq-pill">$5M coverage</div>
+            </div>
+            <div class="faq-item">
+              <div class="faq-icon">?</div>
+              <div class="faq-q">"What if I want to change the plan halfway?"</div>
+              <div class="faq-pill">First 2 free</div>
+            </div>
+            <div class="faq-item">
+              <div class="faq-icon">?</div>
+              <div class="faq-q">"Will you leave my place a mess?"</div>
+              <div class="faq-pill">Daily clean-up</div>
+            </div>
+          </div>
+
+          <div class="footer-strip">
+            <b>Don't write filler.</b> "How long have you been in business?" isn't an objection — your trust stats already answered it. Map the questions they actually whisper to themselves at 11pm.
+          </div>
+        </div>
+
+        <!-- RIGHT: stats + rules -->
+        <div class="stats-stack">
+
+          <div class="stat big">
+            <div class="stat-eyebrow">Conversion lift</div>
+            <div class="stat-num">+12.5%</div>
+            <div class="stat-lbl">conversion rate · <b>+20.4%</b> revenue per user from adding a strong FAQ section.</div>
+          </div>
+
+          <div class="stat">
+            <div class="stat-eyebrow">Engagement multiplier</div>
+            <div class="stat-num">+177%</div>
+            <div class="stat-lbl">conversion lift for users who <b>interact</b> with Q&amp;A content vs. those who don't.</div>
+          </div>
+
+          <div class="stat frame">
+            <div class="stat-eyebrow">Mobile preference</div>
+            <div class="stat-num">69%</div>
+            <div class="stat-lbl">of mobile users are <b>more likely to buy</b> from a site that makes answers easy to find.</div>
+          </div>
+
+          <div class="rule-box">
+            <div class="rule-h">How to write yours</div>
+            <div class="rule yes"><span><b>Real fears:</b> price, timing, risk, trust, "what if I change my mind?"</span></div>
+            <div class="rule yes"><span><b>Specific numbers</b> in the answer — $4k, 7 days, $5M.</span></div>
+            <div class="rule no"><span><b>"How long have you been in business?"</b> — already in trust stats.</span></div>
+            <div class="rule no"><span><b>"What's your favourite project?"</b> — this isn't an objection.</span></div>
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- Footer -->
+      <div class="foot">
+        Don't ship FAQs. <span class="hl">Ship objection handlers.</span> Answer the doubt before they think it.
+      </div>
+
+    </div>
+  </div>
+</body>
+</html>

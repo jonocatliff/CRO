@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>The /page skill — generate landing pages on command</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #fdf6ec;
+    --card: #ffffff;
+    --ink: #0a0a0a;
+    --ink-2: #1f2937;
+    --muted: #6b7280;
+    --line: #e9e1d3;
+    --paper: #fafaf6;
+
+    --good: #16a34a;
+    --good-bg: #dcfce7;
+    --good-soft: #86efac;
+
+    --accent: #7c3aed;
+    --accent-bg: #f3e8ff;
+
+    --highlight: #fde68a;
+
+    --term-bg: #0d1117;
+    --term-fg: #e6edf3;
+    --term-muted: #7d8590;
+    --term-blue: #79c0ff;
+    --term-green: #7ee787;
+    --term-yellow: #ffd33d;
+    --term-purple: #d2a8ff;
+    --term-pink: #ff7b72;
+  }
+
+  html, body {
+    height: 100%;
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  .stage {
+    width: 100vw;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 3vh 3vw;
+  }
+
+  .frame {
+    width: 100%;
+    max-width: 1760px;
+    aspect-ratio: 16 / 9;
+    padding: 38px 56px 30px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  /* ---------- Header ---------- */
+  .head { text-align: center; }
+  .eyebrow {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+  h1 {
+    font-size: 56px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1;
+  }
+  h1 .mark {
+    background: linear-gradient(180deg, transparent 60%, var(--highlight) 60%);
+    padding: 0 12px;
+  }
+  h1 code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    background: var(--ink);
+    color: var(--highlight);
+    padding: 2px 14px;
+    border-radius: 8px;
+    font-size: 0.92em;
+    letter-spacing: -0.02em;
+  }
+  .subhead {
+    margin-top: 14px;
+    font-size: 18px;
+    color: var(--ink-2);
+    font-weight: 500;
+    max-width: 92ch;
+    margin-left: auto;
+    margin-right: auto;
+    line-height: 1.4;
+  }
+  .subhead strong { font-weight: 700; color: var(--ink); }
+
+  /* ---------- Body ---------- */
+  .body {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 22px;
+    min-height: 0;
+  }
+
+  /* ---------- Terminal panel (left) ---------- */
+  .terminal {
+    background: var(--term-bg);
+    border-radius: 16px;
+    border: 1px solid #1f2933;
+    box-shadow: 0 30px 70px -32px rgba(13,17,23,0.6);
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+    position: relative;
+  }
+  .term-bar {
+    background: #161b22;
+    border-bottom: 1px solid #21262d;
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .term-bar .dot {
+    width: 11px; height: 11px; border-radius: 50%;
+  }
+  .term-bar .r { background: #ff5f57; }
+  .term-bar .y { background: #febc2e; }
+  .term-bar .g { background: #28c840; }
+  .term-bar .title {
+    margin-left: 12px;
+    color: var(--term-muted);
+    font-size: 11px;
+    font-weight: 700;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    letter-spacing: -0.01em;
+  }
+  .term-bar .badge {
+    margin-left: auto;
+    background: rgba(255,255,255,0.08);
+    color: var(--term-fg);
+    border-radius: 999px;
+    padding: 3px 9px;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+
+  .term-body {
+    flex: 1;
+    padding: 18px 20px 20px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 13.5px;
+    color: var(--term-fg);
+    line-height: 1.55;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-height: 0;
+  }
+
+  .skill-block {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-left: 3px solid var(--term-purple);
+    border-radius: 8px;
+    padding: 12px 14px;
+  }
+  .skill-name {
+    color: var(--term-purple);
+    font-weight: 800;
+    font-size: 16px;
+    margin-bottom: 4px;
+  }
+  .skill-desc {
+    color: var(--term-muted);
+    font-size: 12px;
+    font-family: "Inter", sans-serif;
+    font-weight: 500;
+    line-height: 1.4;
+  }
+  .skill-args {
+    margin-top: 10px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .arg {
+    background: rgba(125,168,255,0.08);
+    border: 1px solid rgba(125,168,255,0.25);
+    color: var(--term-blue);
+    font-size: 11.5px;
+    padding: 3px 9px;
+    border-radius: 5px;
+    font-weight: 700;
+  }
+
+  .prompt-line {
+    color: var(--term-fg);
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .prompt-line .gt { color: var(--term-green); margin-right: 8px; }
+  .prompt-line .cmd { color: var(--term-purple); font-weight: 800; }
+  .prompt-line .key { color: var(--term-blue); }
+  .prompt-line .val { color: var(--term-yellow); }
+  .prompt-line .str { color: var(--term-green); }
+
+  .response {
+    color: var(--term-muted);
+    font-family: "Inter", sans-serif;
+    font-size: 12.5px;
+    line-height: 1.5;
+    font-weight: 500;
+  }
+  .response .ok { color: var(--term-green); font-weight: 700; }
+
+  .file-tree {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 12.5px;
+    line-height: 1.65;
+  }
+  .file-tree .dir { color: var(--term-blue); font-weight: 700; }
+  .file-tree .file { color: var(--term-fg); }
+  .file-tree .new { color: var(--term-green); font-weight: 700; }
+  .file-tree .new::after {
+    content: "  ●  new";
+    color: var(--term-green);
+    font-size: 10px;
+    margin-left: 6px;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  /* ---------- Output preview (right) ---------- */
+  .output-panel {
+    background: var(--card);
+    border: 2px solid var(--good);
+    border-radius: 16px;
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-height: 0;
+    box-shadow: 0 30px 70px -32px rgba(22,163,74,0.4);
+  }
+  .out-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .out-title {
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--good);
+  }
+  .out-tag {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--good);
+    color: #fff;
+  }
+
+  .out-grid {
+    flex: 1;
+    display: grid;
+    grid-template-rows: repeat(3, 1fr);
+    gap: 10px;
+    min-height: 0;
+  }
+
+  .out-card {
+    background: var(--paper);
+    border: 1.5px solid var(--good-soft);
+    border-radius: 10px;
+    padding: 10px 12px;
+    display: grid;
+    grid-template-columns: 56px 1fr auto;
+    gap: 12px;
+    align-items: center;
+  }
+  .out-thumb {
+    width: 56px;
+    aspect-ratio: 16 / 10;
+    border-radius: 5px;
+    background: #fff;
+    border: 1px solid var(--line);
+    padding: 4px 5px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .out-thumb .h {
+    height: 4px; width: 70%; background: var(--ink); border-radius: 1px;
+  }
+  .out-thumb .l {
+    height: 2px; background: var(--ink-2); opacity: 0.45; border-radius: 1px;
+  }
+  .out-thumb .l1 { width: 90%; }
+  .out-thumb .l2 { width: 65%; }
+  .out-thumb .form {
+    margin-top: auto;
+    height: 5px;
+    background: var(--good);
+    border-radius: 2px;
+    width: 60%;
+  }
+
+  .out-meta { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+  .out-url {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12px;
+    color: var(--good);
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .out-h {
+    font-size: 13.5px;
+    font-weight: 800;
+    color: var(--ink);
+    letter-spacing: -0.01em;
+  }
+  .out-utm {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 10px;
+    color: var(--muted);
+    font-weight: 600;
+  }
+  .out-utm b { color: var(--accent); font-weight: 800; }
+
+  .out-pill {
+    background: var(--good);
+    color: #fff;
+    font-size: 9.5px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    padding: 4px 9px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+
+  .out-summary {
+    background: var(--ink);
+    color: #fff;
+    border-radius: 10px;
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .out-summary .left {
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+  .out-summary .left b { color: var(--highlight); font-weight: 800; }
+  .out-summary .time {
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--highlight);
+  }
+
+  /* ---------- Footer ---------- */
+  .foot {
+    background: var(--ink);
+    color: #fff;
+    border-radius: 16px;
+    padding: 16px 28px;
+    text-align: center;
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: -0.005em;
+  }
+  .foot .hl {
+    background: var(--highlight);
+    color: var(--ink);
+    padding: 2px 9px;
+    border-radius: 5px;
+    font-weight: 800;
+  }
+  .foot code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    background: rgba(255,255,255,0.1);
+    color: var(--highlight);
+    padding: 1px 8px;
+    border-radius: 4px;
+    font-size: 0.92em;
+  }
+
+  @media (max-width: 1100px) {
+    .frame { aspect-ratio: auto; padding: 24px 20px; }
+    h1 { font-size: 36px; }
+    .body { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+  <div class="stage">
+    <div class="frame">
+
+      <!-- Header -->
+      <div class="head">
+        <div class="eyebrow">Custom Claude Code skill</div>
+        <h1>Type <code>/page</code>. <span class="mark">New landing page in seconds.</span></h1>
+        <div class="subhead">One slash command takes a service, a city, and a marketing source — and ships a fully-converting page <strong>using your existing rules &amp; voice</strong>.</div>
+      </div>
+
+      <div class="body">
+
+        <!-- LEFT: Terminal -->
+        <div class="terminal">
+          <div class="term-bar">
+            <span class="dot r"></span>
+            <span class="dot y"></span>
+            <span class="dot g"></span>
+            <span class="title">~/your-site · claude-code</span>
+            <span class="badge">/page</span>
+          </div>
+
+          <div class="term-body">
+
+            <!-- Skill definition -->
+            <div class="skill-block">
+              <div class="skill-name">/page</div>
+              <div class="skill-desc">Generates a service × city × source landing page using the brand voice, social-proof stack, and conversion rules from CLAUDE.md.</div>
+              <div class="skill-args">
+                <span class="arg">service</span>
+                <span class="arg">city</span>
+                <span class="arg">source</span>
+              </div>
+            </div>
+
+            <!-- Invocation -->
+            <div class="prompt-line">
+<span class="gt">›</span><span class="cmd">/page</span> <span class="key">service:</span><span class="str">"lawn mowing"</span> <span class="key">city:</span><span class="str">"Toronto"</span> <span class="key">source:</span><span class="str">"google-ads"</span>
+            </div>
+
+            <!-- Response -->
+            <div class="response">
+              <span class="ok">✓</span> Drafted page from <span style="color: var(--term-blue);">CLAUDE.md</span> + <span style="color: var(--term-blue);">references/voice.md</span><br/>
+              <span class="ok">✓</span> Pulled testimonials matching <span style="color: var(--term-yellow);">"lawn"</span> from <span style="color: var(--term-blue);">content/testimonials.ts</span><br/>
+              <span class="ok">✓</span> Generated UTM-tagged form action for <span style="color: var(--term-yellow);">google-ads</span><br/>
+              <span class="ok">✓</span> Wrote 3 files:
+            </div>
+
+            <!-- File tree -->
+            <div class="file-tree">
+<span class="dir">app/landing/</span><br/>
+&nbsp;&nbsp;<span class="dir">lawn-mowing-toronto/</span><br/>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="new">page.tsx</span><br/>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="new">metadata.ts</span><br/>
+<span class="dir">content/</span><br/>
+&nbsp;&nbsp;<span class="new">lawn-mowing-toronto.ts</span>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- RIGHT: Output preview -->
+        <div class="output-panel">
+          <div class="out-head">
+            <div class="out-title">Generated pages — same skill, three runs</div>
+            <div class="out-tag">All conversion-ready</div>
+          </div>
+
+          <div class="out-grid">
+
+            <div class="out-card">
+              <div class="out-thumb">
+                <div class="h"></div>
+                <div class="l l1"></div>
+                <div class="l l2"></div>
+                <div class="form"></div>
+              </div>
+              <div class="out-meta">
+                <div class="out-url">/landing/lawn-mowing-toronto</div>
+                <div class="out-h">Lawn Mowing — Toronto</div>
+                <div class="out-utm">utm_source=<b>google-ads</b> · utm_term=<b>lawn-mowing</b></div>
+              </div>
+              <div class="out-pill">Live</div>
+            </div>
+
+            <div class="out-card">
+              <div class="out-thumb">
+                <div class="h"></div>
+                <div class="l l1"></div>
+                <div class="l l2"></div>
+                <div class="form"></div>
+              </div>
+              <div class="out-meta">
+                <div class="out-url">/landing/tree-trimming-vancouver</div>
+                <div class="out-h">Tree Trimming — Vancouver</div>
+                <div class="out-utm">utm_source=<b>facebook</b> · utm_term=<b>tree</b></div>
+              </div>
+              <div class="out-pill">Live</div>
+            </div>
+
+            <div class="out-card">
+              <div class="out-thumb">
+                <div class="h"></div>
+                <div class="l l1"></div>
+                <div class="l l2"></div>
+                <div class="form"></div>
+              </div>
+              <div class="out-meta">
+                <div class="out-url">/landing/snow-removal-calgary</div>
+                <div class="out-h">Snow Removal — Calgary</div>
+                <div class="out-utm">utm_source=<b>seo</b> · utm_term=<b>snow</b></div>
+              </div>
+              <div class="out-pill">Live</div>
+            </div>
+
+          </div>
+
+          <div class="out-summary">
+            <div class="left">3 fully-built pages, voice-matched, schema'd, with UTM-tagged forms — <b>start to deploy.</b></div>
+            <div class="time">~90s</div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Footer -->
+      <div class="foot">
+        Build the matrix once. <span class="hl">Generate every cell with <code>/page</code></span>. Scale without rewriting.
+      </div>
+
+    </div>
+  </div>
+</body>
+</html>

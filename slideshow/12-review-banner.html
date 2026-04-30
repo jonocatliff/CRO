@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Review banner — third-party seal of approval</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #fdf6ec;
+    --card: #ffffff;
+    --ink: #0a0a0a;
+    --ink-2: #1f2937;
+    --muted: #6b7280;
+    --line: #e9e1d3;
+    --paper: #fafaf6;
+
+    --tp:    #00b67a;     /* trustpilot green */
+    --tp-bg: #e6f6f0;
+    --google-blue: #4285f4;
+    --google-yellow: #fbbc05;
+    --google-red:  #ea4335;
+    --google-green:#34a853;
+
+    --good: #16a34a;
+    --good-bg: #dcfce7;
+
+    --highlight: #fde68a;
+    --gold: #f59e0b;
+  }
+
+  html, body {
+    height: 100%;
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  .stage {
+    width: 100vw;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 3vh 3vw;
+  }
+
+  .frame {
+    width: 100%;
+    max-width: 1760px;
+    aspect-ratio: 16 / 9;
+    padding: 40px 56px 32px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  /* ---------- Header ---------- */
+  .head { text-align: center; }
+  .eyebrow {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 12px;
+  }
+  h1 {
+    font-size: 60px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1;
+  }
+  h1 .mark {
+    background: linear-gradient(180deg, transparent 60%, var(--highlight) 60%);
+    padding: 0 12px;
+  }
+  .subhead {
+    margin-top: 12px;
+    font-size: 19px;
+    color: var(--ink-2);
+    font-weight: 500;
+    max-width: 90ch;
+    margin-left: auto;
+    margin-right: auto;
+    line-height: 1.4;
+  }
+  .subhead strong { font-weight: 700; color: var(--ink); }
+
+  /* ---------- Body ---------- */
+  .body {
+    flex: 1;
+    display: grid;
+    grid-template-rows: auto 1fr;
+    gap: 16px;
+    min-height: 0;
+  }
+
+  /* Banner mockups stacked vertically */
+  .banners {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    flex: 1;
+    min-height: 0;
+  }
+
+  .banner {
+    background: #fff;
+    border: 2px solid var(--line);
+    border-radius: 14px;
+    padding: 16px 22px;
+    display: grid;
+    grid-template-columns: 130px 1fr auto;
+    gap: 22px;
+    align-items: center;
+  }
+  .banner.tp     { border-color: var(--tp); }
+  .banner.google { border-color: var(--google-blue); }
+
+  .banner-platform {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .banner-logo {
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+  .banner.tp .banner-logo {
+    color: var(--tp);
+  }
+  .banner.tp .banner-logo::before {
+    content: "★";
+    color: var(--tp);
+    margin-right: 5px;
+  }
+  .banner.google .banner-logo span:nth-child(1) { color: var(--google-blue); }
+  .banner.google .banner-logo span:nth-child(2) { color: var(--google-red); }
+  .banner.google .banner-logo span:nth-child(3) { color: var(--google-yellow); }
+  .banner.google .banner-logo span:nth-child(4) { color: var(--google-blue); }
+  .banner.google .banner-logo span:nth-child(5) { color: var(--google-green); }
+  .banner.google .banner-logo span:nth-child(6) { color: var(--google-red); }
+
+  .banner-meta {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .banner-rating {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .banner-stars {
+    font-size: 28px;
+    letter-spacing: 4px;
+    line-height: 1;
+  }
+  .banner.tp .banner-stars {
+    color: var(--tp);
+    background: var(--tp);
+    color: transparent;
+    -webkit-text-fill-color: white;
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: white;
+    text-shadow: 0 0 0 white;
+  }
+  /* Trustpilot star squares */
+  .tp-stars {
+    display: flex;
+    gap: 4px;
+  }
+  .tp-stars .sq {
+    width: 28px; height: 28px;
+    background: var(--tp);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-size: 18px;
+    line-height: 1;
+  }
+
+  .google-stars {
+    color: var(--gold);
+    font-size: 24px;
+    letter-spacing: 2px;
+    line-height: 1;
+  }
+
+  .banner-figs {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+  }
+  .banner-score {
+    font-size: 36px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1;
+  }
+  .banner.tp .banner-score { color: var(--tp); }
+  .banner.google .banner-score { color: var(--ink); }
+  .banner-score-out {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--muted);
+  }
+  .banner-count {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink-2);
+    letter-spacing: -0.01em;
+  }
+  .banner-count b { color: var(--ink); font-weight: 800; }
+
+  .banner-cta {
+    background: var(--ink);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 10px 16px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+
+  /* Where it goes — page mockup */
+  .placement {
+    background: #fff;
+    border: 2px solid var(--line);
+    border-radius: 14px;
+    padding: 14px 18px;
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1fr 240px;
+    gap: 18px;
+    align-items: center;
+    min-height: 0;
+  }
+  .place-h {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+  .place-points {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .place-points li {
+    display: grid;
+    grid-template-columns: 22px 1fr;
+    gap: 10px;
+    font-size: 13px;
+    color: var(--ink-2);
+    line-height: 1.35;
+    font-weight: 600;
+  }
+  .place-points li::before {
+    content: "✓";
+    color: var(--good);
+    font-weight: 900;
+    font-size: 14px;
+    text-align: center;
+  }
+  .place-points li b { color: var(--ink); font-weight: 800; }
+
+  .mini-page {
+    aspect-ratio: 4 / 3;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .mp-line { height: 4px; background: var(--ink); border-radius: 2px; }
+  .mp-line.h { width: 70%; height: 6px; }
+  .mp-line.b { background: var(--ink-2); opacity: 0.4; height: 3px; }
+  .mp-line.b.l1 { width: 90%; }
+  .mp-line.b.l2 { width: 60%; }
+  .mp-banner-strip {
+    margin-top: auto;
+    background: var(--tp);
+    color: #fff;
+    font-size: 9px;
+    font-weight: 800;
+    text-align: center;
+    padding: 6px 8px;
+    border-radius: 4px;
+    letter-spacing: 0.06em;
+    box-shadow: 0 0 0 3px rgba(0,182,122,0.18);
+  }
+
+  /* ---------- Stats strip ---------- */
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+  }
+  .stat {
+    background: #fff;
+    border: 2px solid var(--line);
+    border-radius: 14px;
+    padding: 14px 18px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .stat.tp     { border-color: var(--tp); background: linear-gradient(180deg, var(--tp-bg), #fff 70%); }
+  .stat.google { border-color: var(--google-blue); }
+  .stat .num {
+    font-size: 32px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1;
+    flex-shrink: 0;
+  }
+  .stat.tp .num     { color: var(--tp); }
+  .stat.google .num { color: var(--google-blue); }
+  .stat .lbl {
+    font-size: 13px;
+    color: var(--ink-2);
+    line-height: 1.4;
+    font-weight: 600;
+  }
+  .stat .lbl b { color: var(--ink); font-weight: 800; }
+
+  /* ---------- Footer ---------- */
+  .foot {
+    background: var(--ink);
+    color: #fff;
+    border-radius: 16px;
+    padding: 18px 30px;
+    text-align: center;
+    font-size: 19px;
+    font-weight: 600;
+    letter-spacing: -0.005em;
+  }
+  .foot .hl {
+    background: var(--highlight);
+    color: var(--ink);
+    padding: 2px 9px;
+    border-radius: 5px;
+    font-weight: 800;
+  }
+
+  @media (max-width: 1100px) {
+    .frame { aspect-ratio: auto; padding: 24px 20px; }
+    h1 { font-size: 38px; }
+    .banner { grid-template-columns: 1fr; }
+    .placement { grid-template-columns: 1fr; }
+    .stats { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+  <div class="stage">
+    <div class="frame">
+
+      <!-- Header -->
+      <div class="head">
+        <div class="eyebrow">Social proof · Element 5 of 6</div>
+        <h1>Review banners. <span class="mark">A neutral seal of approval.</span></h1>
+        <div class="subhead">Drop a Trustpilot or Google review banner <strong>directly on your landing page</strong>. Third-party platforms they already trust — pulled into your hero.</div>
+      </div>
+
+      <div class="body">
+
+        <!-- Banner mockups -->
+        <div class="banners">
+
+          <!-- Trustpilot banner -->
+          <div class="banner tp">
+            <div class="banner-platform">
+              <div class="banner-logo">Trustpilot</div>
+              <div class="banner-meta">verified reviews</div>
+            </div>
+
+            <div class="banner-rating">
+              <div class="tp-stars">
+                <span class="sq">★</span>
+                <span class="sq">★</span>
+                <span class="sq">★</span>
+                <span class="sq">★</span>
+                <span class="sq">★</span>
+              </div>
+              <div class="banner-figs">
+                <span class="banner-score">4.9</span>
+                <span class="banner-score-out">/ 5</span>
+                <span class="banner-count">based on <b>1,284 reviews</b></span>
+              </div>
+            </div>
+
+            <div class="banner-cta">Read all reviews</div>
+          </div>
+
+          <!-- Google banner -->
+          <div class="banner google">
+            <div class="banner-platform">
+              <div class="banner-logo">
+                <span>G</span><span>o</span><span>o</span><span>g</span><span>l</span><span>e</span>
+              </div>
+              <div class="banner-meta">business reviews</div>
+            </div>
+
+            <div class="banner-rating">
+              <div class="google-stars">★★★★★</div>
+              <div class="banner-figs">
+                <span class="banner-score">4.8</span>
+                <span class="banner-score-out">/ 5</span>
+                <span class="banner-count"><b>327 Google reviews</b></span>
+              </div>
+            </div>
+
+            <div class="banner-cta">View on Google</div>
+          </div>
+        </div>
+
+        <!-- Where it goes -->
+        <div class="placement">
+          <div>
+            <div class="place-h">Where it goes</div>
+            <ul class="place-points">
+              <li>Right under the <b>headline + subheadline</b>.</li>
+              <li><b>Above the fold</b> — never below it.</li>
+              <li>Pulled live from <b>Trustpilot / Google</b> — not a screenshot.</li>
+            </ul>
+          </div>
+          <div class="mini-page">
+            <div class="mp-line h"></div>
+            <div class="mp-line b l1"></div>
+            <div class="mp-line b l2"></div>
+            <div class="mp-banner-strip">★★★★★ 4.9 · 1,284 reviews</div>
+            <div class="mp-line b l1"></div>
+            <div class="mp-line b l2"></div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Stats -->
+      <div class="stats">
+        <div class="stat tp">
+          <div class="num">10×</div>
+          <div class="lbl"><b>more clicks</b> on ads showing a Trustpilot 5-star rating — same lift on landing pages.</div>
+        </div>
+        <div class="stat google">
+          <div class="num">+2.8%</div>
+          <div class="lbl"><b>conversion lift per 10 new reviews</b> when the badge is pulled into your LP.</div>
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <div class="foot">
+        Pulled from a third party, sitting on <span class="hl">your landing page</span> — weighs ten times more than anything you write.
+      </div>
+
+    </div>
+  </div>
+</body>
+</html>

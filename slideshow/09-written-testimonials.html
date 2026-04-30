@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Written testimonials — only work paired with video</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #fdf6ec;
+    --card: #ffffff;
+    --ink: #0a0a0a;
+    --ink-2: #1f2937;
+    --muted: #6b7280;
+    --line: #e9e1d3;
+    --paper: #fafaf6;
+
+    --good: #16a34a;
+    --good-bg: #dcfce7;
+    --good-soft: #86efac;
+
+    --bad: #dc2626;
+    --bad-bg: #fee2e2;
+
+    --warn: #f59e0b;
+    --warn-bg: #fef3c7;
+
+    --highlight: #fde68a;
+
+    --gold: #f59e0b;
+  }
+
+  html, body {
+    height: 100%;
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  .stage {
+    width: 100vw;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 3vh 3vw;
+  }
+
+  .frame {
+    width: 100%;
+    max-width: 1760px;
+    aspect-ratio: 16 / 9;
+    padding: 38px 56px 30px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  /* ---------- Header ---------- */
+  .head { text-align: center; }
+  .eyebrow {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+  h1 {
+    font-size: 56px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1;
+  }
+  h1 .mark {
+    background: linear-gradient(180deg, transparent 60%, var(--highlight) 60%);
+    padding: 0 12px;
+  }
+  .subhead {
+    margin-top: 12px;
+    font-size: 18px;
+    color: var(--ink-2);
+    font-weight: 500;
+    max-width: 90ch;
+    margin-left: auto;
+    margin-right: auto;
+    line-height: 1.4;
+  }
+  .subhead strong { font-weight: 700; color: var(--ink); }
+
+  /* ---------- Body ---------- */
+  .body {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 22px;
+    min-height: 0;
+  }
+
+  .panel {
+    background: var(--card);
+    border: 2px solid var(--line);
+    border-radius: 18px;
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow: hidden;
+    min-height: 0;
+  }
+  .panel.alone { border-color: var(--bad); }
+  .panel.paired { border-color: var(--good); box-shadow: 0 30px 70px -32px rgba(22,163,74,0.4); }
+
+  .panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+  .panel-title {
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .panel.alone .panel-title { color: var(--bad); }
+  .panel.paired .panel-title { color: var(--good); }
+  .panel-tag {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 999px;
+    color: #fff;
+  }
+  .panel.alone .panel-tag  { background: var(--bad); }
+  .panel.paired .panel-tag { background: var(--good); }
+
+  /* Testimonial column */
+  .stack {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .quote {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 10px 12px;
+    display: grid;
+    grid-template-columns: 32px 1fr;
+    gap: 10px;
+    align-items: start;
+  }
+  .quote .avatar {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #fde68a, #f59e0b);
+    flex-shrink: 0;
+    border: 1.5px solid #fff;
+    box-shadow: 0 0 0 1px var(--line);
+  }
+  .quote .body { display: flex; flex-direction: column; gap: 3px; }
+  .quote .stars { font-size: 11px; color: var(--gold); letter-spacing: 1px; line-height: 1; }
+  .quote .text {
+    font-size: 12px;
+    color: var(--ink-2);
+    line-height: 1.4;
+    font-weight: 500;
+  }
+  .quote .text b { color: var(--ink); font-weight: 700; }
+  .quote .author {
+    font-size: 10px;
+    color: var(--muted);
+    font-weight: 700;
+    letter-spacing: 0.04em;
+  }
+
+  /* Mark "alone" panel as suspicious */
+  .panel.alone .quote {
+    background: var(--bad-bg);
+    border-color: rgba(220,38,38,0.2);
+    opacity: 0.85;
+  }
+  .fake-stamp {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    background: var(--bad);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    padding: 6px 11px;
+    border-radius: 999px;
+    z-index: 2;
+    transform: rotate(2deg);
+  }
+  .fake-stamp::before {
+    content: "?";
+    margin-right: 4px;
+    font-weight: 900;
+  }
+
+  /* "Paired with video" — small video chip beside testimonial */
+  .panel.paired .quote {
+    grid-template-columns: 32px 1fr 60px;
+  }
+  .quote .vid {
+    width: 60px;
+    aspect-ratio: 1 / 1;
+    border-radius: 6px;
+    background: #1f1230;
+    position: relative;
+    overflow: hidden;
+    align-self: center;
+  }
+  .quote .vid::after {
+    content: "";
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.95);
+  }
+  .quote .vid::before {
+    content: "";
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-40%, -50%);
+    width: 0; height: 0;
+    border-left: 6px solid var(--ink);
+    border-top: 4px solid transparent;
+    border-bottom: 4px solid transparent;
+    z-index: 2;
+  }
+  .quote .vid svg { width: 100%; height: 100%; }
+  .quote .vid .dur {
+    position: absolute;
+    bottom: 3px;
+    right: 3px;
+    background: rgba(0,0,0,0.7);
+    color: #fff;
+    font-size: 7px;
+    font-weight: 800;
+    padding: 1px 3px;
+    border-radius: 2px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    z-index: 3;
+  }
+
+  .nine-tag {
+    position: absolute;
+    top: 12px;
+    right: 14px;
+    background: var(--ink);
+    color: var(--highlight);
+    padding: 5px 11px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    z-index: 4;
+  }
+  .nine-tag b { font-size: 14px; margin-right: 4px; color: #fff; }
+
+  /* ---------- Stats strip below body ---------- */
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+  .stat {
+    background: #fff;
+    border: 2px solid var(--line);
+    border-radius: 14px;
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .stat .num {
+    font-size: 30px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1;
+    color: var(--ink);
+    flex-shrink: 0;
+  }
+  .stat.lift .num { color: var(--good); }
+  .stat.read .num { color: var(--ink); }
+  .stat.fake .num { color: var(--bad); }
+  .stat .lbl {
+    font-size: 12px;
+    color: var(--ink-2);
+    line-height: 1.35;
+    font-weight: 600;
+  }
+  .stat .lbl b { color: var(--ink); font-weight: 800; }
+
+  /* ---------- Footer ---------- */
+  .foot {
+    background: var(--ink);
+    color: #fff;
+    border-radius: 16px;
+    padding: 16px 28px;
+    text-align: center;
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: -0.005em;
+  }
+  .foot .hl {
+    background: var(--highlight);
+    color: var(--ink);
+    padding: 2px 9px;
+    border-radius: 5px;
+    font-weight: 800;
+  }
+
+  @media (max-width: 1100px) {
+    .frame { aspect-ratio: auto; padding: 24px 20px; }
+    h1 { font-size: 36px; }
+    .body { grid-template-columns: 1fr; }
+    .stats { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+  <div class="stage">
+    <div class="frame">
+
+      <!-- Header -->
+      <div class="head">
+        <div class="eyebrow">Social proof · Element 2 of 6</div>
+        <h1>Written testimonials. <span class="mark">Useless alone.</span></h1>
+        <div class="subhead">On their own, most visitors assume you wrote them. <strong>Pair them with video</strong> and they suddenly look real.</div>
+      </div>
+
+      <div class="body">
+
+        <!-- LEFT: alone -->
+        <div class="panel alone">
+          <div class="panel-head">
+            <div class="panel-title">Written, alone</div>
+            <div class="panel-tag">Looks fake</div>
+          </div>
+
+          <div class="fake-stamp">Probably written by you</div>
+
+          <div class="stack">
+            <div class="quote">
+              <div class="avatar"></div>
+              <div class="body">
+                <div class="stars">★★★★★</div>
+                <div class="text">"Absolutely <b>amazing</b> service! 10/10 would recommend to anyone."</div>
+                <div class="author">— J. Smith</div>
+              </div>
+            </div>
+            <div class="quote">
+              <div class="avatar"></div>
+              <div class="body">
+                <div class="stars">★★★★★</div>
+                <div class="text">"Best in the business. <b>Truly outstanding</b>. Couldn't be happier."</div>
+                <div class="author">— S. Jones</div>
+              </div>
+            </div>
+            <div class="quote">
+              <div class="avatar"></div>
+              <div class="body">
+                <div class="stars">★★★★★</div>
+                <div class="text">"Game-changer. Will use again. <b>Highly recommend</b>."</div>
+                <div class="author">— A. Lee</div>
+              </div>
+            </div>
+            <div class="quote">
+              <div class="avatar"></div>
+              <div class="body">
+                <div class="stars">★★★★★</div>
+                <div class="text">"Top-notch. <b>Exceptional</b> from start to finish."</div>
+                <div class="author">— M. Brown</div>
+              </div>
+            </div>
+            <div class="quote">
+              <div class="avatar"></div>
+              <div class="body">
+                <div class="stars">★★★★★</div>
+                <div class="text">"Five stars all the way. <b>The best</b>!"</div>
+                <div class="author">— D. White</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT: paired with video -->
+        <div class="panel paired">
+          <div class="panel-head">
+            <div class="panel-title">Paired with video</div>
+            <div class="panel-tag">Now it's real</div>
+          </div>
+
+          <div class="nine-tag"><b>9</b>min</div>
+
+          <div class="stack">
+            <div class="quote">
+              <div class="avatar"></div>
+              <div class="body">
+                <div class="stars">★★★★★</div>
+                <div class="text">"Tank started leaking at midnight. They were here in <b>52 minutes</b>. Quoted upfront, no surprises."</div>
+                <div class="author">— Sarah C., Bondi</div>
+              </div>
+              <div class="vid">
+                <svg viewBox="0 0 60 60"><rect width="60" height="60" fill="#fbcfe8"/>
+                  <ellipse cx="30" cy="24" rx="12" ry="14" fill="#f4c8a4"/>
+                  <path d="M 18 22 Q 20 8 30 7 Q 40 8 42 22" fill="#5d3a1f"/>
+                </svg>
+                <span class="dur">0:32</span>
+              </div>
+            </div>
+
+            <div class="quote">
+              <div class="avatar"></div>
+              <div class="body">
+                <div class="stars">★★★★★</div>
+                <div class="text">"Three plumbers had quoted $1,800. These guys did it for <b>$680</b>. Fixed in 90 min."</div>
+                <div class="author">— Mike T., Marrickville</div>
+              </div>
+              <div class="vid">
+                <svg viewBox="0 0 60 60"><rect width="60" height="60" fill="#dbeafe"/>
+                  <ellipse cx="30" cy="24" rx="12" ry="14" fill="#fcd5b3"/>
+                  <path d="M 18 22 Q 20 8 30 7 Q 40 8 42 22" fill="#1f1108"/>
+                </svg>
+                <span class="dur">0:28</span>
+              </div>
+            </div>
+
+            <div class="quote">
+              <div class="avatar"></div>
+              <div class="body">
+                <div class="stars">★★★★★</div>
+                <div class="text">"Booked 8pm. Truck pulled up <b>by 9</b>. Plumber explained every step. Paid the quoted price."</div>
+                <div class="author">— Aisha K., Ashfield</div>
+              </div>
+              <div class="vid">
+                <svg viewBox="0 0 60 60"><rect width="60" height="60" fill="#fef3c7"/>
+                  <ellipse cx="30" cy="24" rx="12" ry="14" fill="#e8bd97"/>
+                  <path d="M 18 22 Q 20 8 30 7 Q 40 8 42 22" fill="#3a1f0f"/>
+                </svg>
+                <span class="dur">0:45</span>
+              </div>
+            </div>
+
+            <div class="quote">
+              <div class="avatar"></div>
+              <div class="body">
+                <div class="stars">★★★★★</div>
+                <div class="text">"Four jobs in 18 months. <b>Same plumber every time</b>. Knows our system."</div>
+                <div class="author">— Jordan P., Erskineville</div>
+              </div>
+              <div class="vid">
+                <svg viewBox="0 0 60 60"><rect width="60" height="60" fill="#fce7f3"/>
+                  <ellipse cx="30" cy="24" rx="12" ry="14" fill="#f7d7b3"/>
+                  <path d="M 18 22 Q 20 8 30 7 Q 40 8 42 22" fill="#4b2510"/>
+                </svg>
+                <span class="dur">0:40</span>
+              </div>
+            </div>
+
+            <div class="quote">
+              <div class="avatar"></div>
+              <div class="body">
+                <div class="stars">★★★★★</div>
+                <div class="text">"Tree roots in the main line. <b>Camera, fix, done</b> by lunch. Took the photos with us."</div>
+                <div class="author">— Priya M., Annandale</div>
+              </div>
+              <div class="vid">
+                <svg viewBox="0 0 60 60"><rect width="60" height="60" fill="#dcfce7"/>
+                  <ellipse cx="30" cy="24" rx="12" ry="14" fill="#d4a06a"/>
+                  <path d="M 18 22 Q 20 8 30 7 Q 40 8 42 22" fill="#1a0a04"/>
+                </svg>
+                <span class="dur">0:33</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Stats strip -->
+      <div class="stats">
+        <div class="stat lift">
+          <div class="num">+270%</div>
+          <div class="lbl"><b>more likely to sell</b> when you have at least 5 reviews vs zero.</div>
+        </div>
+        <div class="stat read">
+          <div class="num">93%</div>
+          <div class="lbl">of consumers <b>read reviews</b> before they buy. They're already looking.</div>
+        </div>
+        <div class="stat fake">
+          <div class="num">★★★★★</div>
+          <div class="lbl">Five generic 5-star quotes <b>look more fake</b> than no quotes at all.</div>
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <div class="foot">
+        Written quotes are filler. <span class="hl">Pair every one with a video clip</span> and the whole stack becomes credible.
+      </div>
+
+    </div>
+  </div>
+</body>
+</html>

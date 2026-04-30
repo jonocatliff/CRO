@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Page optimization — responsive &amp; fast</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #fdf6ec;
+    --card: #ffffff;
+    --ink: #0a0a0a;
+    --ink-2: #1f2937;
+    --muted: #6b7280;
+    --line: #e9e1d3;
+    --paper: #fafaf6;
+
+    --good: #16a34a;
+    --good-bg: #dcfce7;
+    --good-soft: #86efac;
+
+    --warn: #f59e0b;
+    --warn-bg: #fef3c7;
+
+    --bad:  #dc2626;
+    --bad-bg: #fee2e2;
+
+    --accent: #7c3aed;
+    --accent-bg: #f3e8ff;
+
+    --highlight: #fde68a;
+  }
+
+  html, body {
+    height: 100%;
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  .stage {
+    width: 100vw;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 3vh 3vw;
+  }
+
+  .frame {
+    width: 100%;
+    max-width: 1760px;
+    aspect-ratio: 16 / 9;
+    padding: 38px 56px 30px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  /* ---------- Header ---------- */
+  .head { text-align: center; }
+  .eyebrow {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+  h1 {
+    font-size: 56px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1;
+  }
+  h1 .mark {
+    background: linear-gradient(180deg, transparent 60%, var(--highlight) 60%);
+    padding: 0 12px;
+  }
+  .subhead {
+    margin-top: 12px;
+    font-size: 18px;
+    color: var(--ink-2);
+    font-weight: 500;
+    max-width: 92ch;
+    margin-left: auto;
+    margin-right: auto;
+    line-height: 1.4;
+  }
+  .subhead strong { font-weight: 700; color: var(--ink); }
+
+  /* ---------- Body ---------- */
+  .body {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1.5fr 1fr;
+    gap: 22px;
+    min-height: 0;
+  }
+
+  .panel {
+    background: var(--card);
+    border: 2px solid var(--line);
+    border-radius: 18px;
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow: hidden;
+    min-height: 0;
+  }
+  .panel.devices { border-color: var(--accent); box-shadow: 0 30px 70px -32px rgba(124,58,237,0.4); }
+  .panel.speed { border-color: var(--good); box-shadow: 0 30px 70px -32px rgba(22,163,74,0.4); }
+
+  .panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .panel-title {
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .panel.devices .panel-title { color: var(--accent); }
+  .panel.speed .panel-title { color: var(--good); }
+  .panel-tag {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 999px;
+    color: #fff;
+  }
+  .panel.devices .panel-tag { background: var(--accent); }
+  .panel.speed .panel-tag { background: var(--good); }
+
+  /* ---------- Devices row ---------- */
+  .device-row {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1.4fr 0.85fr 0.55fr;
+    gap: 16px;
+    align-items: end;
+    min-height: 0;
+  }
+
+  .device {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+  .device-frame {
+    background: #fff;
+    box-shadow: 0 14px 36px -16px rgba(10,10,10,0.3);
+  }
+
+  /* Desktop */
+  .device.desktop .device-frame {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    border: 8px solid #1f1230;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #fff;
+  }
+  /* Tablet */
+  .device.tablet .device-frame {
+    width: 100%;
+    aspect-ratio: 3 / 4;
+    border: 6px solid #1f1230;
+    border-radius: 14px;
+    overflow: hidden;
+  }
+  /* Mobile */
+  .device.mobile .device-frame {
+    width: 100%;
+    aspect-ratio: 9 / 16;
+    border: 6px solid #1f1230;
+    border-radius: 22px;
+    overflow: hidden;
+    position: relative;
+  }
+  .device.mobile .device-frame::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 50%;
+    transform: translateX(-50%);
+    width: 50px; height: 12px;
+    background: #1f1230;
+    border-radius: 0 0 8px 8px;
+    z-index: 4;
+  }
+
+  /* Page rendered inside each device */
+  .page {
+    width: 100%;
+    height: 100%;
+    background: #fff;
+    padding: 8px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    position: relative;
+  }
+  .page .nav {
+    display: flex; gap: 5px; align-items: center;
+    padding-bottom: 5px;
+    border-bottom: 1px solid #f0e8d8;
+  }
+  .page .nav .logo { width: 16px; height: 5px; background: var(--ink); border-radius: 1px; }
+  .page .nav .item { width: 14px; height: 3px; background: var(--ink-2); opacity: 0.5; border-radius: 1px; }
+  .page .nav .cta { margin-left: auto; width: 22px; height: 8px; background: var(--good); border-radius: 999px; }
+
+  .page .h { height: 7px; width: 70%; background: var(--ink); border-radius: 2px; }
+  .page .l { height: 3px; background: var(--ink-2); opacity: 0.45; border-radius: 1px; }
+  .page .l.l1 { width: 88%; }
+  .page .l.l2 { width: 70%; }
+  .page .form-pill {
+    margin-top: auto;
+    background: var(--good-bg);
+    border: 1px solid var(--good-soft);
+    border-radius: 6px;
+    padding: 4px 6px;
+    font-size: 6px;
+    color: var(--good);
+    font-weight: 800;
+    text-align: center;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  /* Mobile sticky CTA */
+  .device.mobile .page .sticky {
+    position: absolute;
+    left: 6px; right: 6px; bottom: 6px;
+    background: var(--accent);
+    color: #fff;
+    border-radius: 999px;
+    padding: 5px;
+    font-size: 7px;
+    font-weight: 800;
+    text-align: center;
+    letter-spacing: 0.04em;
+    box-shadow: 0 0 0 3px rgba(124,58,237,0.18);
+  }
+
+  .device .label {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .device .pct {
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1;
+    color: var(--ink);
+  }
+  .device.mobile .pct { color: var(--accent); }
+
+  /* Highlighted "design first" badge on mobile */
+  .first-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: var(--ink);
+    color: var(--highlight);
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    border-radius: 999px;
+    margin-top: 2px;
+  }
+  .first-badge::before { content: "★"; color: var(--highlight); }
+
+  /* ---------- Lighthouse + tips (right column) ---------- */
+  .speed-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    flex: 1;
+    min-height: 0;
+  }
+
+  .lighthouse {
+    background: linear-gradient(180deg, var(--good-bg), #fff 70%);
+    border: 1px solid var(--good-soft);
+    border-radius: 12px;
+    padding: 14px 18px;
+    display: grid;
+    grid-template-columns: 90px 1fr;
+    gap: 16px;
+    align-items: center;
+  }
+
+  /* SVG-style score gauge */
+  .gauge {
+    width: 90px; height: 90px;
+    position: relative;
+  }
+  .gauge svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+  .gauge .score {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: var(--good);
+    font-weight: 800;
+    line-height: 1;
+  }
+  .gauge .score .num { font-size: 30px; letter-spacing: -0.03em; }
+  .gauge .score .out { font-size: 10px; opacity: 0.7; margin-top: 2px; }
+
+  .lh-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .lh-eyebrow {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--good);
+  }
+  .lh-title {
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+  .lh-meta .sub {
+    font-size: 12px;
+    color: var(--ink-2);
+    font-weight: 600;
+    line-height: 1.4;
+  }
+  .lh-meta .sub b { color: var(--ink); font-weight: 800; }
+
+  /* Workflow callout */
+  .workflow {
+    background: var(--ink);
+    color: #fff;
+    border-radius: 12px;
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 12.5px;
+    font-weight: 700;
+    line-height: 1.35;
+    letter-spacing: -0.01em;
+  }
+  .workflow .arrow { color: var(--highlight); font-weight: 900; }
+  .workflow .pill {
+    background: var(--highlight);
+    color: var(--ink);
+    padding: 2px 8px;
+    border-radius: 5px;
+    font-weight: 800;
+  }
+  .workflow .pill.dim {
+    background: rgba(255,255,255,0.08);
+    color: rgba(255,255,255,0.85);
+  }
+
+  /* Tips list */
+  .tips {
+    background: var(--paper);
+    border: 1px dashed var(--line);
+    border-radius: 12px;
+    padding: 12px 16px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-height: 0;
+  }
+  .tips-h {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  .tip {
+    display: grid;
+    grid-template-columns: 22px 1fr;
+    gap: 10px;
+    font-size: 13px;
+    color: var(--ink-2);
+    line-height: 1.35;
+    font-weight: 600;
+  }
+  .tip::before {
+    content: "✓";
+    color: var(--good);
+    font-weight: 900;
+    font-size: 14px;
+    text-align: center;
+  }
+  .tip b { color: var(--ink); font-weight: 800; }
+
+  /* ---------- Load-time vs conversion ---------- */
+  .loadtime {
+    background: #fff;
+    border: 2px solid var(--line);
+    border-radius: 14px;
+    padding: 14px 22px;
+    display: grid;
+    grid-template-columns: 200px 1fr;
+    gap: 22px;
+    align-items: center;
+  }
+  .lt-side {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    border-right: 1px solid var(--line);
+    padding-right: 18px;
+  }
+  .lt-eyebrow {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--bad);
+  }
+  .lt-line {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+  }
+  .lt-line b {
+    background: var(--bad);
+    color: #fff;
+    padding: 1px 7px;
+    border-radius: 4px;
+    font-weight: 800;
+  }
+  .lt-src {
+    font-size: 9.5px;
+    color: var(--muted);
+    font-weight: 600;
+    margin-top: 2px;
+  }
+
+  .lt-bars {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr 1fr;
+    gap: 10px;
+    align-items: end;
+  }
+  .lt-bar {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+  }
+  .lt-num {
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1;
+    text-align: center;
+  }
+  .lt-bar.t1 .lt-num { color: var(--good); }
+  .lt-bar.t2 .lt-num { color: var(--warn); }
+  .lt-bar.t3 .lt-num { color: #ea580c; }
+  .lt-bar.t4 .lt-num { color: var(--bad); }
+
+  .lt-track {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    height: 56px;
+    display: flex;
+    align-items: end;
+    overflow: hidden;
+  }
+  .lt-fill {
+    width: 100%;
+    border-radius: 6px 6px 0 0;
+  }
+  .lt-bar.t1 .lt-fill { height: 100%; background: var(--good); }
+  .lt-bar.t2 .lt-fill { height: 55%;  background: var(--warn); }
+  .lt-bar.t3 .lt-fill { height: 37%;  background: #ea580c; }
+  .lt-bar.t4 .lt-fill { height: 22%;  background: var(--bad); }
+
+  .lt-time {
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--ink-2);
+    text-align: center;
+    letter-spacing: 0.04em;
+  }
+
+  /* ---------- Footer ---------- */
+  .foot {
+    background: var(--ink);
+    color: #fff;
+    border-radius: 16px;
+    padding: 16px 28px;
+    text-align: center;
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: -0.005em;
+  }
+  .foot .hl {
+    background: var(--highlight);
+    color: var(--ink);
+    padding: 2px 9px;
+    border-radius: 5px;
+    font-weight: 800;
+  }
+
+  @media (max-width: 1100px) {
+    .frame { aspect-ratio: auto; padding: 24px 20px; }
+    h1 { font-size: 36px; }
+    .body { grid-template-columns: 1fr; }
+    .device-row { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+  <div class="stage">
+    <div class="frame">
+
+      <!-- Header -->
+      <div class="head">
+        <div class="eyebrow">Page optimization</div>
+        <h1>Three devices. <span class="mark">Mobile first.</span></h1>
+        <div class="subhead">Two-thirds of your visitors are on a phone. <strong>Design for mobile first, then expand up</strong> — and make every screen load fast.</div>
+      </div>
+
+      <div class="body">
+
+        <!-- LEFT: 3 devices -->
+        <div class="panel devices">
+          <div class="panel-head">
+            <div class="panel-title">Same page · three layouts</div>
+            <div class="panel-tag">Responsive</div>
+          </div>
+
+          <div class="device-row">
+
+            <!-- DESKTOP -->
+            <div class="device desktop">
+              <div class="device-frame">
+                <div class="page">
+                  <div class="nav">
+                    <span class="logo"></span>
+                    <span class="item"></span>
+                    <span class="item"></span>
+                    <span class="item"></span>
+                    <span class="cta"></span>
+                  </div>
+                  <div class="h"></div>
+                  <div class="l l1"></div>
+                  <div class="l l2"></div>
+                  <div class="l l1"></div>
+                  <div class="form-pill">Form · above the fold</div>
+                </div>
+              </div>
+              <div class="label">Desktop</div>
+              <div class="pct">~33%</div>
+            </div>
+
+            <!-- TABLET -->
+            <div class="device tablet">
+              <div class="device-frame">
+                <div class="page">
+                  <div class="nav">
+                    <span class="logo"></span>
+                    <span class="item"></span>
+                    <span class="cta"></span>
+                  </div>
+                  <div class="h"></div>
+                  <div class="l l1"></div>
+                  <div class="l l2"></div>
+                  <div class="form-pill">Form</div>
+                </div>
+              </div>
+              <div class="label">Tablet</div>
+              <div class="pct">~3%</div>
+            </div>
+
+            <!-- MOBILE -->
+            <div class="device mobile">
+              <div class="device-frame">
+                <div class="page">
+                  <div class="nav">
+                    <span class="logo"></span>
+                    <span class="cta"></span>
+                  </div>
+                  <div class="h" style="height: 5px;"></div>
+                  <div class="l l1"></div>
+                  <div class="l l2"></div>
+                  <div class="l l1"></div>
+                  <div class="l l2"></div>
+                  <div class="sticky">Call now</div>
+                </div>
+              </div>
+              <div class="label">Mobile</div>
+              <div class="pct">~64%</div>
+              <div class="first-badge">Design here first</div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- RIGHT: speed -->
+        <div class="panel speed">
+          <div class="panel-head">
+            <div class="panel-title">Speed checklist</div>
+            <div class="panel-tag">Lighthouse 90+</div>
+          </div>
+
+          <div class="speed-stack">
+
+            <div class="lighthouse">
+              <div class="gauge">
+                <svg viewBox="0 0 100 100">
+                  <circle cx="50" cy="50" r="42" stroke="#dcfce7" stroke-width="10" fill="none"/>
+                  <circle cx="50" cy="50" r="42" stroke="#16a34a" stroke-width="10" fill="none"
+                          stroke-dasharray="263.9" stroke-dashoffset="22"
+                          stroke-linecap="round"/>
+                </svg>
+                <div class="score">
+                  <div class="num">92</div>
+                  <div class="out">/ 100</div>
+                </div>
+              </div>
+              <div class="lh-meta">
+                <div class="lh-eyebrow">Lighthouse · Mobile</div>
+                <div class="lh-title">Performance score</div>
+                <div class="sub">Aim for <b>90+</b> on mobile. Below 70, conversion bleeds before they read your headline.</div>
+              </div>
+            </div>
+
+            <div class="workflow">
+              <span class="pill dim">Lighthouse report</span>
+              <span class="arrow">→</span>
+              <span class="pill">Paste into Claude</span>
+              <span class="arrow">→</span>
+              <span class="pill dim">Fixed in minutes</span>
+            </div>
+
+            <div class="tips">
+              <div class="tips-h">The fixes that move the score</div>
+              <div class="tip"><span><b>Compress images</b> — most pages waste 60–80% of weight here.</span></div>
+              <div class="tip"><span><b>Convert to WebP</b> — smaller than JPG/PNG with no visible loss.</span></div>
+              <div class="tip"><span><b>Lazy-load images &amp; videos</b> below the fold.</span></div>
+              <div class="tip"><span><b>Defer non-critical JS</b>; inline only what's needed for first paint.</span></div>
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Load time vs conversion -->
+      <div class="loadtime">
+        <div class="lt-side">
+          <div class="lt-eyebrow">Why this matters</div>
+          <div class="lt-line">As load time goes up, ecommerce conversion goes <b>down hard</b>.</div>
+          <div class="lt-src">Source: Portent, e-commerce conversion study</div>
+        </div>
+        <div class="lt-bars">
+          <div class="lt-bar t1">
+            <div class="lt-num">3.05%</div>
+            <div class="lt-track"><div class="lt-fill"></div></div>
+            <div class="lt-time">1 second</div>
+          </div>
+          <div class="lt-bar t2">
+            <div class="lt-num">1.68%</div>
+            <div class="lt-track"><div class="lt-fill"></div></div>
+            <div class="lt-time">2 seconds</div>
+          </div>
+          <div class="lt-bar t3">
+            <div class="lt-num">1.12%</div>
+            <div class="lt-track"><div class="lt-fill"></div></div>
+            <div class="lt-time">3 seconds</div>
+          </div>
+          <div class="lt-bar t4">
+            <div class="lt-num">0.67%</div>
+            <div class="lt-track"><div class="lt-fill"></div></div>
+            <div class="lt-time">4 seconds</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <div class="foot">
+        Mobile first. <span class="hl">Lighthouse 90+ on mobile.</span> Then make it work on the bigger screens.
+      </div>
+
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Form on the landing page — not buried on contact</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #fdf6ec;
+    --card: #ffffff;
+    --ink: #0a0a0a;
+    --ink-2: #1f2937;
+    --muted: #6b7280;
+    --line: #e9e1d3;
+    --paper: #fafaf6;
+
+    --good: #16a34a;
+    --good-bg: #dcfce7;
+    --good-soft: #86efac;
+
+    --bad:  #dc2626;
+    --bad-bg: #fee2e2;
+    --bad-soft: #fecaca;
+
+    --highlight: #fde68a;
+  }
+
+  html, body {
+    height: 100%;
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  .stage {
+    width: 100vw;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 3vh 3vw;
+  }
+
+  .frame {
+    width: 100%;
+    max-width: 1760px;
+    aspect-ratio: 16 / 9;
+    padding: 40px 56px 32px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  /* ---------- Header ---------- */
+  .head { text-align: center; }
+  .eyebrow {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 12px;
+  }
+  h1 {
+    font-size: 60px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1;
+  }
+  h1 .mark {
+    background: linear-gradient(180deg, transparent 60%, var(--highlight) 60%);
+    padding: 0 12px;
+  }
+  .subhead {
+    margin-top: 14px;
+    font-size: 19px;
+    color: var(--ink-2);
+    font-weight: 500;
+    max-width: 84ch;
+    margin-left: auto;
+    margin-right: auto;
+    line-height: 1.4;
+  }
+  .subhead strong { font-weight: 700; color: var(--ink); }
+
+  /* ---------- Body ---------- */
+  .body {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1.5fr 1fr;
+    gap: 22px;
+    min-height: 0;
+  }
+
+  .panel {
+    background: var(--card);
+    border: 2px solid var(--line);
+    border-radius: 18px;
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow: hidden;
+    min-height: 0;
+  }
+  .panel.do { border-color: var(--good); box-shadow: 0 30px 70px -32px rgba(22,163,74,0.4); }
+  .panel.dont { border-color: var(--bad-soft); }
+
+  .panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .panel-title {
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .panel.do .panel-title { color: var(--good); }
+  .panel.dont .panel-title { color: var(--bad); }
+  .panel-tag {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 999px;
+  }
+  .panel.do .panel-tag { background: var(--good); color: #fff; }
+  .panel.dont .panel-tag { background: var(--bad-bg); color: var(--bad); }
+
+  /* Browser frame */
+  .browser {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 12px 40px -20px rgba(10,10,10,0.2);
+  }
+  .browser-bar {
+    background: #f3f0e8;
+    border-bottom: 1px solid var(--line);
+    padding: 8px 12px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .browser-bar .dot {
+    width: 9px; height: 9px; border-radius: 50%;
+  }
+  .browser-bar .dot.r { background: #fca5a5; }
+  .browser-bar .dot.y { background: #fcd34d; }
+  .browser-bar .dot.g { background: #86efac; }
+  .browser-bar .url {
+    margin-left: 8px;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 4px 12px;
+    font-size: 10px;
+    color: var(--muted);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    flex: 1;
+  }
+
+  /* DO panel — big landing page with form */
+  .panel.do .browser { flex: 1; }
+  .panel.do .site {
+    flex: 1;
+    background: #fff;
+    padding: 22px 26px;
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 22px;
+    min-height: 0;
+  }
+  .site-left { display: flex; flex-direction: column; gap: 12px; justify-content: center; }
+  .site-eyebrow {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--good);
+  }
+  .site-h1 {
+    font-size: 28px;
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -0.025em;
+    color: var(--ink);
+  }
+  .site-sub {
+    font-size: 12px;
+    color: var(--ink-2);
+    line-height: 1.45;
+    max-width: 38ch;
+  }
+  .site-trust {
+    display: flex;
+    gap: 14px;
+    margin-top: 4px;
+    font-size: 10px;
+    color: var(--muted);
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .site-trust span { display: flex; align-items: center; gap: 6px; }
+  .site-trust span::before {
+    content: "★"; color: var(--good); font-size: 12px;
+  }
+
+  /* The form (highlighted) */
+  .form-card {
+    background: #f8faf6;
+    border: 2px solid var(--good);
+    border-radius: 12px;
+    padding: 16px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    box-shadow: 0 0 0 4px rgba(22,163,74,0.12);
+    position: relative;
+  }
+  .form-tag {
+    position: absolute;
+    top: -10px;
+    left: 12px;
+    background: var(--good);
+    color: #fff;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    border-radius: 4px;
+  }
+  .form-title {
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--ink);
+    letter-spacing: -0.01em;
+  }
+  .form-field {
+    background: #fff;
+    border: 1px solid #d6e2c9;
+    border-radius: 6px;
+    height: 26px;
+    display: flex;
+    align-items: center;
+    padding: 0 10px;
+    font-size: 10px;
+    color: var(--muted);
+  }
+  .form-submit {
+    background: var(--good);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 800;
+    text-align: center;
+    padding: 8px;
+    border-radius: 6px;
+    letter-spacing: 0.04em;
+  }
+  .form-or {
+    text-align: center;
+    font-size: 9px;
+    color: var(--muted);
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    margin: 2px 0;
+  }
+  .form-phone {
+    border: 1px dashed var(--good-soft);
+    border-radius: 6px;
+    padding: 6px;
+    text-align: center;
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--good);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+
+  /* Callout arrow on DO panel */
+  .do-callout {
+    position: absolute;
+    top: 70px;
+    right: 12px;
+    background: var(--ink);
+    color: #fff;
+    border-radius: 10px;
+    padding: 8px 12px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    z-index: 4;
+    box-shadow: 0 8px 20px -8px rgba(0,0,0,0.4);
+  }
+  .do-callout::after {
+    content: "";
+    position: absolute;
+    bottom: -6px;
+    left: 18px;
+    border-left: 7px solid transparent;
+    border-right: 7px solid transparent;
+    border-top: 7px solid var(--ink);
+  }
+  .do-callout b {
+    color: var(--highlight);
+    margin-right: 4px;
+  }
+
+  /* DO checklist row */
+  .do-stats {
+    margin-top: 12px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+  .do-stat {
+    background: var(--good-bg);
+    border: 1px solid var(--good-soft);
+    border-radius: 8px;
+    padding: 8px 10px;
+    text-align: center;
+  }
+  .do-stat .num {
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--good);
+    letter-spacing: -0.02em;
+    line-height: 1;
+  }
+  .do-stat .lbl {
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--ink-2);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-top: 4px;
+  }
+
+  /* DON'T panel — buried form journey */
+  .panel.dont .journey {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex: 1;
+    min-height: 0;
+  }
+  .step-row {
+    display: grid;
+    grid-template-columns: 32px 1fr 60px;
+    gap: 10px;
+    align-items: center;
+  }
+  .step-num {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    background: var(--bad-bg);
+    border: 1.5px solid var(--bad-soft);
+    color: var(--bad);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px;
+    font-weight: 800;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  .mini-browser {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .mini-bar {
+    background: #f3f0e8;
+    border-bottom: 1px solid var(--line);
+    height: 14px;
+    padding: 3px 6px;
+    display: flex;
+    gap: 3px;
+    align-items: center;
+  }
+  .mini-bar span {
+    width: 5px; height: 5px; border-radius: 50%;
+    background: #d4d4d8;
+  }
+  .mini-content {
+    padding: 8px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .mini-line { height: 3px; border-radius: 1.5px; background: var(--ink-2); opacity: 0.6; }
+  .mini-line.title { background: var(--ink); height: 5px; width: 60%; opacity: 1; }
+  .mini-line.short { width: 40%; }
+  .mini-line.med { width: 70%; }
+
+  .step-label {
+    font-size: 11px;
+    color: var(--muted);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    text-align: center;
+  }
+
+  .leak-pill {
+    background: var(--bad-bg);
+    border: 1.5px dashed var(--bad);
+    color: var(--bad);
+    font-size: 13px;
+    font-weight: 800;
+    text-align: center;
+    padding: 5px;
+    border-radius: 6px;
+    letter-spacing: -0.01em;
+  }
+
+  /* Form badge for "buried" form mockup */
+  .buried-form {
+    background: #fef2f2;
+    border: 1px dashed var(--bad-soft);
+    border-radius: 4px;
+    padding: 4px 6px;
+    margin-top: 4px;
+    font-size: 9px;
+    color: var(--bad);
+    font-weight: 700;
+    text-align: center;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  /* ---------- Footer ---------- */
+  .foot {
+    background: var(--ink);
+    color: #fff;
+    border-radius: 16px;
+    padding: 18px 30px;
+    text-align: center;
+    font-size: 19px;
+    font-weight: 600;
+    letter-spacing: -0.005em;
+  }
+  .foot .hl {
+    background: var(--highlight);
+    color: var(--ink);
+    padding: 2px 9px;
+    border-radius: 5px;
+    font-weight: 800;
+  }
+
+  @media (max-width: 1100px) {
+    .frame { aspect-ratio: auto; padding: 24px 20px; }
+    h1 { font-size: 38px; }
+    .body { grid-template-columns: 1fr; }
+    .panel.do .site { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+  <div class="stage">
+    <div class="frame">
+
+      <!-- Header -->
+      <div class="head">
+        <div class="eyebrow">Form placement — the easiest fix</div>
+        <h1>Form lives on the <span class="mark">landing page</span>. Not the contact page.</h1>
+        <div class="subhead">Above the fold. <strong>Visible without scrolling, without clicking.</strong> If they have to hunt for it, most never will.</div>
+      </div>
+
+      <div class="body">
+
+        <!-- DO -->
+        <div class="panel do">
+          <div class="panel-head">
+            <div class="panel-title">Do this</div>
+            <div class="panel-tag">Form-first</div>
+          </div>
+
+          <div class="browser">
+            <div class="browser-bar">
+              <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+              <span class="url">https://you.com/landing</span>
+            </div>
+
+            <div class="site">
+              <div class="site-left">
+                <div class="site-eyebrow">Emergency plumber · Sydney</div>
+                <div class="site-h1">Burst pipe? On-site in 60 minutes.</div>
+                <div class="site-sub">Fixed-price callouts. Licensed plumbers. 24/7. No emergency surcharge before midnight.</div>
+                <div class="site-trust">
+                  <span>4.9 / 312 reviews</span>
+                  <span>Lic. 287134C</span>
+                </div>
+              </div>
+
+              <div class="form-card">
+                <div class="form-tag">Form here · zero clicks</div>
+                <div class="form-title">Get a callback in 5 min</div>
+                <div class="form-field">Name</div>
+                <div class="form-field">Phone number</div>
+                <div class="form-field">Job (one line)</div>
+                <div class="form-submit">Get my callback</div>
+                <div class="form-or">— or —</div>
+                <div class="form-phone">📞 0412 345 678</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="do-callout"><b>↑</b> Form is the hero</div>
+
+          <div class="do-stats">
+            <div class="do-stat">
+              <div class="num">0</div>
+              <div class="lbl">Clicks to form</div>
+            </div>
+            <div class="do-stat">
+              <div class="num">~5s</div>
+              <div class="lbl">To submit</div>
+            </div>
+            <div class="do-stat">
+              <div class="num">2</div>
+              <div class="lbl">CTAs (form + phone)</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- DON'T — buried journey -->
+        <div class="panel dont">
+          <div class="panel-head">
+            <div class="panel-title">Don't bury it</div>
+            <div class="panel-tag">3 clicks deep</div>
+          </div>
+
+          <div class="journey">
+
+            <div class="step-row">
+              <div class="step-num">1</div>
+              <div class="mini-browser">
+                <div class="mini-bar"><span></span><span></span><span></span></div>
+                <div class="mini-content">
+                  <div class="mini-line title"></div>
+                  <div class="mini-line"></div>
+                  <div class="mini-line med"></div>
+                  <div class="mini-line short"></div>
+                </div>
+              </div>
+              <div class="step-label">Land</div>
+            </div>
+
+            <div class="leak-pill">−30% bounce · "Where's the form?"</div>
+
+            <div class="step-row">
+              <div class="step-num">2</div>
+              <div class="mini-browser">
+                <div class="mini-bar"><span></span><span></span><span></span></div>
+                <div class="mini-content">
+                  <div class="mini-line title"></div>
+                  <div class="mini-line"></div>
+                  <div class="mini-line med"></div>
+                  <div class="mini-line short"></div>
+                </div>
+              </div>
+              <div class="step-label">Hunt nav</div>
+            </div>
+
+            <div class="leak-pill">−40% never click "Contact"</div>
+
+            <div class="step-row">
+              <div class="step-num">3</div>
+              <div class="mini-browser">
+                <div class="mini-bar"><span></span><span></span><span></span></div>
+                <div class="mini-content">
+                  <div class="mini-line title"></div>
+                  <div class="mini-line med"></div>
+                  <div class="buried-form">Form finally appears</div>
+                </div>
+              </div>
+              <div class="step-label">Find it</div>
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Footer -->
+      <div class="foot">
+        Form on the landing page. <span class="hl">Above the fold. No scroll, no click.</span> Then a phone number under it.
+      </div>
+
+    </div>
+  </div>
+</body>
+</html>

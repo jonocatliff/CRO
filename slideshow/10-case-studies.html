@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Case studies — show your work</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #fdf6ec;
+    --card: #ffffff;
+    --ink: #0a0a0a;
+    --ink-2: #1f2937;
+    --muted: #6b7280;
+    --line: #e9e1d3;
+    --paper: #fafaf6;
+
+    --blue: #0ea5e9;
+    --blue-bg: #e0f2fe;
+    --blue-soft: #bae6fd;
+
+    --good: #16a34a;
+    --good-bg: #dcfce7;
+
+    --highlight: #fde68a;
+  }
+
+  html, body {
+    height: 100%;
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  .stage {
+    width: 100vw;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 3vh 3vw;
+  }
+
+  .frame {
+    width: 100%;
+    max-width: 1760px;
+    aspect-ratio: 16 / 9;
+    padding: 38px 56px 30px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  /* ---------- Header ---------- */
+  .head { text-align: center; }
+  .eyebrow {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+  h1 {
+    font-size: 60px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1;
+  }
+  h1 .mark {
+    background: linear-gradient(180deg, transparent 60%, var(--highlight) 60%);
+    padding: 0 12px;
+  }
+  .subhead {
+    margin-top: 12px;
+    font-size: 18px;
+    color: var(--ink-2);
+    font-weight: 500;
+    max-width: 90ch;
+    margin-left: auto;
+    margin-right: auto;
+    line-height: 1.4;
+  }
+  .subhead strong { font-weight: 700; color: var(--ink); }
+
+  /* ---------- Body grid ---------- */
+  .body {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: 22px;
+    min-height: 0;
+  }
+
+  .panel {
+    background: var(--card);
+    border: 2px solid var(--line);
+    border-radius: 18px;
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow: hidden;
+    min-height: 0;
+  }
+  .panel.case { border-color: var(--blue); box-shadow: 0 30px 70px -32px rgba(14,165,233,0.4); }
+
+  .panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .panel-title {
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .panel.case .panel-title { color: var(--blue); }
+  .panel-tag {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 999px;
+    color: #fff;
+    background: var(--blue);
+  }
+
+  /* ---------- Hero case study ---------- */
+  .case-card {
+    flex: 1;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 18px 22px;
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 22px;
+    min-height: 0;
+  }
+
+  .case-left {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .client-bar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .client-logo {
+    width: 44px; height: 44px;
+    border-radius: 10px;
+    background: var(--ink);
+    color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-family: "Bricolage Grotesque", "Inter", sans-serif;
+    font-weight: 800;
+    font-size: 18px;
+    letter-spacing: -0.04em;
+  }
+  .client-name {
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+  }
+  .client-meta {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-top: 1px;
+  }
+
+  .case-headline {
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    line-height: 1.1;
+    color: var(--ink);
+  }
+  .case-headline em {
+    font-style: normal;
+    background: var(--highlight);
+    padding: 0 6px;
+  }
+
+  .case-body {
+    font-size: 13px;
+    color: var(--ink-2);
+    line-height: 1.5;
+    font-weight: 500;
+  }
+  .case-body b { color: var(--ink); font-weight: 700; }
+
+  .pull {
+    border-left: 3px solid var(--blue);
+    padding: 4px 0 4px 12px;
+    font-size: 13px;
+    color: var(--ink);
+    font-weight: 600;
+    line-height: 1.4;
+    font-style: italic;
+  }
+  .pull-author {
+    margin-top: 4px;
+    font-size: 11px;
+    color: var(--muted);
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    font-style: normal;
+  }
+
+  /* Right: before/after metrics */
+  .metric-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .metric-h {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 2px;
+  }
+  .metric {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 12px 14px;
+  }
+  .metric-name {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  .metric-flow {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 10px;
+  }
+  .metric-num {
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1;
+    color: var(--ink-2);
+  }
+  .metric-num.before { color: var(--muted); text-decoration: line-through; text-decoration-color: rgba(107,114,128,0.5); font-size: 18px; }
+  .metric-num.after  { color: var(--good); }
+  .metric-arrow {
+    color: var(--good);
+    font-size: 18px;
+    font-weight: 900;
+  }
+
+  .lift-pill {
+    margin-top: 6px;
+    display: inline-block;
+    background: var(--good-bg);
+    color: var(--good);
+    border: 1px solid #86efac;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 3px 9px;
+    letter-spacing: 0.04em;
+  }
+
+  /* ---------- Right column: more cases + stat ---------- */
+  .more-cases {
+    background: #fff;
+    border: 2px solid var(--line);
+    border-radius: 18px;
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-height: 0;
+  }
+  .more-h {
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+
+  .mini-case {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 10px 12px;
+    display: grid;
+    grid-template-columns: 36px 1fr auto;
+    gap: 10px;
+    align-items: center;
+  }
+  .mini-logo {
+    width: 36px; height: 36px;
+    border-radius: 8px;
+    color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800;
+    font-size: 13px;
+    letter-spacing: -0.03em;
+  }
+  .mini-logo.a { background: #7c3aed; }
+  .mini-logo.b { background: #f59e0b; }
+  .mini-logo.c { background: #0ea5e9; }
+  .mini-name {
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--ink);
+    letter-spacing: -0.01em;
+  }
+  .mini-line {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 1px;
+    font-weight: 600;
+  }
+  .mini-result {
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--good);
+    letter-spacing: -0.02em;
+    text-align: right;
+  }
+
+  /* Big stat at bottom of right column */
+  .stat {
+    background: var(--blue-bg);
+    border: 2px solid var(--blue);
+    border-radius: 14px;
+    padding: 14px 18px;
+    margin-top: auto;
+  }
+  .stat-eyebrow {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--blue);
+  }
+  .stat-num {
+    margin-top: 4px;
+    font-size: 36px;
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    line-height: 1;
+    color: var(--blue);
+  }
+  .stat-lbl {
+    margin-top: 6px;
+    font-size: 12px;
+    color: var(--ink-2);
+    line-height: 1.35;
+    font-weight: 600;
+  }
+  .stat-lbl b { color: var(--ink); font-weight: 800; }
+
+  /* ---------- Footer ---------- */
+  .foot {
+    background: var(--ink);
+    color: #fff;
+    border-radius: 16px;
+    padding: 18px 30px;
+    text-align: center;
+    font-size: 19px;
+    font-weight: 600;
+    letter-spacing: -0.005em;
+  }
+  .foot .hl {
+    background: var(--highlight);
+    color: var(--ink);
+    padding: 2px 9px;
+    border-radius: 5px;
+    font-weight: 800;
+  }
+
+  @media (max-width: 1100px) {
+    .frame { aspect-ratio: auto; padding: 24px 20px; }
+    h1 { font-size: 38px; }
+    .body { grid-template-columns: 1fr; }
+    .case-card { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+  <div class="stage">
+    <div class="frame">
+
+      <!-- Header -->
+      <div class="head">
+        <div class="eyebrow">Social proof · Element 3 of 6</div>
+        <h1>Case studies. <span class="mark">Show your work.</span></h1>
+        <div class="subhead">A testimonial says you're good. <strong>A case study proves it.</strong> Same client, before and after, with the numbers that moved.</div>
+      </div>
+
+      <div class="body">
+
+        <!-- Hero case study -->
+        <div class="panel case">
+          <div class="panel-head">
+            <div class="panel-title">Featured case study</div>
+            <div class="panel-tag">Receipts attached</div>
+          </div>
+
+          <div class="case-card">
+            <div class="case-left">
+              <div class="client-bar">
+                <div class="client-logo">N</div>
+                <div>
+                  <div class="client-name">Nordstead Plumbing</div>
+                  <div class="client-meta">Sydney · Residential · 12 staff</div>
+                </div>
+              </div>
+
+              <div class="case-headline">
+                Rewrote the landing page. <em>Booked-out by week 3.</em>
+              </div>
+
+              <div class="case-body">
+                Old page buried the form on the contact page and ran a popup at 8 seconds. We <b>stripped the nav</b>, put the form above the fold, added 9 video testimonials, and dropped a sticky-bottom call button on mobile.
+              </div>
+
+              <div class="pull">
+                "We went from chasing leads to turning them away. Same ad spend."
+                <div class="pull-author">— Marco, owner</div>
+              </div>
+            </div>
+
+            <div class="metric-stack">
+              <div class="metric-h">Numbers that moved</div>
+
+              <div class="metric">
+                <div class="metric-name">Conversion rate</div>
+                <div class="metric-flow">
+                  <span class="metric-num before">3.1%</span>
+                  <span class="metric-arrow">→</span>
+                  <span class="metric-num after">19.4%</span>
+                </div>
+                <span class="lift-pill">+525%</span>
+              </div>
+
+              <div class="metric">
+                <div class="metric-name">Cost per lead</div>
+                <div class="metric-flow">
+                  <span class="metric-num before">$214</span>
+                  <span class="metric-arrow">→</span>
+                  <span class="metric-num after">$31</span>
+                </div>
+                <span class="lift-pill">−85%</span>
+              </div>
+
+              <div class="metric">
+                <div class="metric-name">Booked jobs / month</div>
+                <div class="metric-flow">
+                  <span class="metric-num before">38</span>
+                  <span class="metric-arrow">→</span>
+                  <span class="metric-num after">142</span>
+                </div>
+                <span class="lift-pill">+274%</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- More cases + stat -->
+        <div class="more-cases">
+          <div class="more-h">More on the page</div>
+
+          <div class="mini-case">
+            <div class="mini-logo a">A</div>
+            <div>
+              <div class="mini-name">Allied Trades Co.</div>
+              <div class="mini-line">Same playbook · 6-week build</div>
+            </div>
+            <div class="mini-result">+312%</div>
+          </div>
+          <div class="mini-case">
+            <div class="mini-logo b">B</div>
+            <div>
+              <div class="mini-name">Bayside Roofing</div>
+              <div class="mini-line">Form moved above fold</div>
+            </div>
+            <div class="mini-result">+187%</div>
+          </div>
+          <div class="mini-case">
+            <div class="mini-logo c">C</div>
+            <div>
+              <div class="mini-name">Coastal HVAC</div>
+              <div class="mini-line">9 video testimonials added</div>
+            </div>
+            <div class="mini-result">+241%</div>
+          </div>
+
+          <div class="stat">
+            <div class="stat-eyebrow">B2B / SaaS lift range</div>
+            <div class="stat-num">+10–270%</div>
+            <div class="stat-lbl">Comprehensive social proof — <b>case studies are cited as the most effective content type</b> in B2B marketing.</div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Footer -->
+      <div class="foot">
+        Testimonials say you're good. <span class="hl">Case studies prove it</span> — with the receipts.
+      </div>
+
+    </div>
+  </div>
+</body>
+</html>

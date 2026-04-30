@@ -1,10 +1,7 @@
 import type { Metadata } from "next";
 import { Bricolage_Grotesque, Inter } from "next/font/google";
-import Header from "@/components/site/Header";
-import Footer from "@/components/site/Footer";
-import LocalBusinessJsonLd from "@/components/seo/LocalBusinessJsonLd";
-import OrganizationJsonLd from "@/components/seo/OrganizationJsonLd";
 import { business } from "@/lib/business";
+import PostHogProvider from "@/components/posthog/PostHogProvider";
 import "./globals.css";
 
 const display = Bricolage_Grotesque({
@@ -62,11 +59,7 @@ export default function RootLayout({
         >
           Skip to content
         </a>
-        <Header />
-        <main id="main">{children}</main>
-        <Footer />
-        <LocalBusinessJsonLd />
-        <OrganizationJsonLd />
+        <PostHogProvider>{children}</PostHogProvider>
       </body>
     </html>
   );

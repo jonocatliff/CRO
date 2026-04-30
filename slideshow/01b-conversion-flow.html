@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>What we mean by "the website" — the funnel</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #fdf6ec;
+    --card: #ffffff;
+    --ink: #0a0a0a;
+    --ink-2: #1f2937;
+    --muted: #6b7280;
+    --line: #e9e1d3;
+    --paper: #fafaf6;
+
+    --good: #16a34a;
+    --good-bg: #dcfce7;
+    --good-soft: #86efac;
+
+    --accent: #7c3aed;
+    --accent-bg: #f3e8ff;
+
+    --highlight: #fde68a;
+  }
+
+  html, body {
+    height: 100%;
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  .stage {
+    width: 100vw;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 3vh 3vw;
+  }
+
+  .frame {
+    width: 100%;
+    max-width: 1760px;
+    aspect-ratio: 16 / 9;
+    padding: 40px 56px 32px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  /* ---------- Header ---------- */
+  .head { text-align: center; }
+  .eyebrow {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 12px;
+  }
+  h1 {
+    font-size: 60px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1;
+  }
+  h1 .mark {
+    background: linear-gradient(180deg, transparent 60%, var(--highlight) 60%);
+    padding: 0 12px;
+  }
+  .subhead {
+    margin-top: 14px;
+    font-size: 19px;
+    color: var(--ink-2);
+    font-weight: 500;
+    max-width: 92ch;
+    margin-left: auto;
+    margin-right: auto;
+    line-height: 1.4;
+  }
+  .subhead strong { font-weight: 700; color: var(--ink); }
+
+  /* ---------- Body ---------- */
+  .body {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1.1fr 24px 1.4fr 24px 1fr 24px 1fr;
+    gap: 0;
+    align-items: stretch;
+    min-height: 0;
+  }
+
+  .stage-card {
+    background: var(--card);
+    border: 2px solid var(--line);
+    border-radius: 16px;
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    position: relative;
+    overflow: hidden;
+  }
+  .stage-card.hero {
+    border-color: var(--good);
+    box-shadow: 0 30px 70px -32px rgba(22,163,74,0.4);
+    background: linear-gradient(180deg, var(--good-bg), #fff 65%);
+  }
+
+  .step-num {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    width: 26px; height: 26px;
+    border-radius: 7px;
+    background: var(--paper);
+    border: 1.5px solid var(--line);
+    color: var(--muted);
+    display: flex; align-items: center; justify-content: center;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12px;
+    font-weight: 800;
+  }
+  .stage-card.hero .step-num {
+    background: var(--good);
+    color: #fff;
+    border-color: var(--good);
+  }
+
+  .stage-eyebrow {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  .stage-card.hero .stage-eyebrow { color: var(--good); }
+
+  .stage-title {
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.05;
+    color: var(--ink);
+    margin-bottom: 6px;
+  }
+  .stage-card.hero .stage-title { color: var(--good); }
+
+  .stage-sub {
+    font-size: 12.5px;
+    color: var(--muted);
+    line-height: 1.4;
+    font-weight: 500;
+    margin-bottom: 10px;
+  }
+
+  /* Lead source chips */
+  .sources {
+    flex: 1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-content: flex-start;
+    overflow: hidden;
+  }
+  .src {
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 6px 11px;
+    border-radius: 999px;
+    letter-spacing: -0.005em;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    color: var(--ink-2);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .src.hot {
+    background: #ecfdf5;
+    color: #065f46;
+    border-color: #6ee7b7;
+  }
+  .src.cold {
+    background: #eff6ff;
+    color: #1e40af;
+    border-color: #93c5fd;
+  }
+  .src.referral {
+    background: #fef3c7;
+    color: #92400e;
+    border-color: #fcd34d;
+  }
+  .src::before {
+    content: "•";
+    opacity: 0.7;
+  }
+
+  /* Website visual */
+  .web-stage {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-height: 0;
+  }
+  .browser {
+    flex: 1;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 8px 24px -10px rgba(10,10,10,0.15);
+    min-height: 0;
+  }
+  .browser-bar {
+    background: #f3f0e8;
+    border-bottom: 1px solid var(--line);
+    padding: 6px 10px;
+    display: flex;
+    gap: 4px;
+    align-items: center;
+    flex-shrink: 0;
+  }
+  .browser-bar .d { width: 7px; height: 7px; border-radius: 50%; }
+  .browser-bar .r { background: #fca5a5; }
+  .browser-bar .y { background: #fcd34d; }
+  .browser-bar .g { background: #86efac; }
+  .browser-bar .url {
+    margin-left: 6px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 9px;
+    color: var(--muted);
+  }
+
+  .browser-content {
+    flex: 1;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-height: 0;
+  }
+  .b-line {
+    height: 4px;
+    border-radius: 2px;
+    background: var(--ink);
+  }
+  .b-line.body { background: var(--ink-2); opacity: 0.4; height: 3px; }
+  .b-line.body.l1 { width: 90%; }
+  .b-line.body.l2 { width: 70%; }
+  .b-line.title { width: 60%; height: 6px; }
+  .b-form {
+    margin-top: auto;
+    background: var(--good-bg);
+    border: 1.5px solid var(--good);
+    border-radius: 5px;
+    padding: 5px 8px;
+    text-align: center;
+    font-size: 9px;
+    font-weight: 800;
+    color: var(--good);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .web-cta {
+    background: var(--ink);
+    color: #fff;
+    text-align: center;
+    border-radius: 8px;
+    padding: 6px 10px;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+  .web-cta b { color: var(--highlight); }
+
+  /* Phone illustration for sales call */
+  .call-stage, .deal-stage {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-height: 0;
+    align-items: center;
+    justify-content: center;
+  }
+  .icn {
+    width: 96px; height: 96px;
+    border-radius: 50%;
+    background: var(--paper);
+    border: 2px solid var(--line);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .icn svg { width: 56%; height: 56%; }
+  .stage-card.call .icn { border-color: var(--accent); background: var(--accent-bg); }
+  .stage-card.deal .icn { border-color: var(--good); background: var(--good-bg); }
+
+  .stage-meta {
+    text-align: center;
+    width: 100%;
+  }
+  .stage-meta .num {
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1;
+    color: var(--ink);
+  }
+  .stage-card.call .stage-meta .num { color: var(--accent); }
+  .stage-card.deal .stage-meta .num { color: var(--good); }
+  .stage-meta .lbl {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+    margin-top: 4px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  /* Arrow connectors */
+  .arrow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+  .arrow::before {
+    content: "";
+    width: 100%;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--ink) 30%, var(--ink) 70%, transparent);
+  }
+  .arrow::after {
+    content: "";
+    position: absolute;
+    right: 4px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 0; height: 0;
+    border-left: 9px solid var(--ink);
+    border-top: 6px solid transparent;
+    border-bottom: 6px solid transparent;
+  }
+
+  /* Bottom callout */
+  .focus-callout {
+    background: var(--ink);
+    color: #fff;
+    border-radius: 14px;
+    padding: 14px 22px;
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 18px;
+    align-items: center;
+  }
+  .focus-eyebrow {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--highlight);
+    border-right: 1px solid rgba(255,255,255,0.18);
+    padding-right: 16px;
+  }
+  .focus-line {
+    font-size: 15px;
+    font-weight: 700;
+    color: rgba(255,255,255,0.92);
+    line-height: 1.35;
+    letter-spacing: -0.005em;
+  }
+  .focus-line b {
+    background: var(--highlight);
+    color: var(--ink);
+    padding: 1px 8px;
+    border-radius: 4px;
+    font-weight: 800;
+  }
+  .focus-pill {
+    background: var(--good);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    padding: 6px 12px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+
+  /* ---------- Footer ---------- */
+  .foot {
+    background: var(--ink);
+    color: #fff;
+    border-radius: 16px;
+    padding: 16px 28px;
+    text-align: center;
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: -0.005em;
+  }
+  .foot .hl {
+    background: var(--highlight);
+    color: var(--ink);
+    padding: 2px 9px;
+    border-radius: 5px;
+    font-weight: 800;
+  }
+
+  @media (max-width: 1100px) {
+    .frame { aspect-ratio: auto; padding: 24px 20px; }
+    h1 { font-size: 38px; }
+    .body { grid-template-columns: 1fr; }
+    .arrow { display: none; }
+  }
+</style>
+</head>
+<body>
+  <div class="stage">
+    <div class="frame">
+
+      <!-- Header -->
+      <div class="head">
+        <div class="eyebrow">Defining "the website's job"</div>
+        <h1>The website is one step. <span class="mark">Not the whole funnel.</span></h1>
+        <div class="subhead">Many lead sources point at one website. The website's job is to <strong>convert visitors into a booked sales call</strong>. Humans close the deal after that.</div>
+      </div>
+
+      <!-- 4-stage flow -->
+      <div class="body">
+
+        <!-- Stage 1: Lead sources -->
+        <div class="stage-card">
+          <div class="step-num">1</div>
+          <div class="stage-eyebrow">Where they come from</div>
+          <div class="stage-title">Lead sources</div>
+          <div class="stage-sub">Many channels. One destination.</div>
+          <div class="sources">
+            <span class="src hot">SEO</span>
+            <span class="src hot">Google Ads</span>
+            <span class="src">Meta Ads</span>
+            <span class="src">Social organic</span>
+            <span class="src cold">Cold email</span>
+            <span class="src">Bark.com</span>
+            <span class="src">Yelp / 3rd-party</span>
+            <span class="src">In-person cards</span>
+            <span class="src referral">Referrals</span>
+            <span class="src referral">Word of mouth</span>
+          </div>
+        </div>
+
+        <!-- Arrow -->
+        <div class="arrow"></div>
+
+        <!-- Stage 2: Website (HERO) -->
+        <div class="stage-card hero">
+          <div class="step-num">2</div>
+          <div class="stage-eyebrow">★ This entire video</div>
+          <div class="stage-title">The website</div>
+          <div class="stage-sub">Convert the visitor into a booked call or form-fill.</div>
+          <div class="web-stage">
+            <div class="browser">
+              <div class="browser-bar">
+                <span class="d r"></span>
+                <span class="d y"></span>
+                <span class="d g"></span>
+                <span class="url">yourcompany.com</span>
+              </div>
+              <div class="browser-content">
+                <div class="b-line title"></div>
+                <div class="b-line body l1"></div>
+                <div class="b-line body l2"></div>
+                <div class="b-line body l1"></div>
+                <div class="b-form">Form · Above the fold</div>
+              </div>
+            </div>
+            <div class="web-cta">CR = <b>conversions ÷ visitors</b></div>
+          </div>
+        </div>
+
+        <!-- Arrow -->
+        <div class="arrow"></div>
+
+        <!-- Stage 3: Sales call -->
+        <div class="stage-card call">
+          <div class="step-num">3</div>
+          <div class="stage-eyebrow">Human closes</div>
+          <div class="stage-title">Sales call</div>
+          <div class="stage-sub">Phone, Zoom, or on-site visit.</div>
+          <div class="call-stage">
+            <div class="icn">
+              <svg viewBox="0 0 64 64" fill="none" stroke="#7c3aed" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14 14 L 22 14 L 26 26 L 20 30 Q 26 42 36 46 L 40 40 L 52 44 L 52 52 Q 52 56 48 56 Q 24 54 12 38 Q 8 16 14 14 Z" fill="#f3e8ff"/>
+                <circle cx="44" cy="20" r="2"/>
+                <circle cx="50" cy="20" r="2"/>
+                <circle cx="44" cy="14" r="2"/>
+              </svg>
+            </div>
+            <div class="stage-meta">
+              <div class="num">~30 min</div>
+              <div class="lbl">Discovery + quote</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Arrow -->
+        <div class="arrow"></div>
+
+        <!-- Stage 4: Contract -->
+        <div class="stage-card deal">
+          <div class="step-num">4</div>
+          <div class="stage-eyebrow">The revenue</div>
+          <div class="stage-title">Contract signed</div>
+          <div class="stage-sub">Paid. Project starts.</div>
+          <div class="deal-stage">
+            <div class="icn">
+              <svg viewBox="0 0 64 64" fill="none" stroke="#16a34a" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="14" y="10" width="36" height="46" rx="3" fill="#dcfce7"/>
+                <path d="M 20 22 H 44" />
+                <path d="M 20 30 H 44" />
+                <path d="M 20 38 H 38" />
+                <path d="M 22 48 L 28 54 L 44 38" stroke-width="4"/>
+              </svg>
+            </div>
+            <div class="stage-meta">
+              <div class="num">$$$</div>
+              <div class="lbl">Revenue</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Focus callout -->
+      <div class="focus-callout">
+        <div class="focus-eyebrow">What we're optimizing</div>
+        <div class="focus-line">"Conversion rate" in this video means <b>visitors → leads</b> at step 2. Not closed deals.</div>
+        <div class="focus-pill">Step 2 only</div>
+      </div>
+
+      <!-- Footer -->
+      <div class="foot">
+        Many sources flow in. <span class="hl">The website turns traffic into booked calls.</span> Then humans close.
+      </div>
+
+    </div>
+  </div>
+</body>
+</html>

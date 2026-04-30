@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Click-to-call — calls convert 10× better than forms</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #fdf6ec;
+    --card: #ffffff;
+    --ink: #0a0a0a;
+    --ink-2: #1f2937;
+    --muted: #6b7280;
+    --line: #e9e1d3;
+    --paper: #fafaf6;
+
+    --good: #16a34a;
+    --good-bg: #dcfce7;
+    --good-soft: #86efac;
+
+    --warn: #f59e0b;
+    --warn-bg: #fef3c7;
+
+    --bad: #dc2626;
+    --bad-bg: #fee2e2;
+
+    --accent: #7c3aed;
+    --accent-bg: #f3e8ff;
+
+    --highlight: #fde68a;
+  }
+
+  html, body {
+    height: 100%;
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  .stage {
+    width: 100vw;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 3vh 3vw;
+  }
+
+  .frame {
+    width: 100%;
+    max-width: 1760px;
+    aspect-ratio: 16 / 9;
+    padding: 36px 56px 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  /* ---------- Header ---------- */
+  .head { text-align: center; }
+  .eyebrow {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+  h1 {
+    font-size: 56px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1;
+  }
+  h1 .mark {
+    background: linear-gradient(180deg, transparent 60%, var(--highlight) 60%);
+    padding: 0 12px;
+  }
+  .subhead {
+    margin-top: 12px;
+    font-size: 17px;
+    color: var(--ink-2);
+    font-weight: 500;
+    max-width: 96ch;
+    margin-left: auto;
+    margin-right: auto;
+    line-height: 1.4;
+  }
+  .subhead strong { font-weight: 700; color: var(--ink); }
+
+  /* ---------- Top stat strip: calls vs forms ---------- */
+  .vs-strip {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr auto;
+    gap: 14px;
+    align-items: center;
+    background: #fff;
+    border: 2px solid var(--good);
+    border-radius: 16px;
+    padding: 14px 22px;
+    box-shadow: 0 30px 70px -32px rgba(22,163,74,0.4);
+  }
+  .vs-side {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .vs-num {
+    font-size: 38px;
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    line-height: 1;
+  }
+  .vs-side.call .vs-num { color: var(--good); }
+  .vs-side.form .vs-num { color: var(--muted); }
+  .vs-side .lbl {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .vs-side .name {
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+  .vs-side.call .name { color: var(--good); }
+  .vs-side.form .name { color: var(--muted); }
+  .vs-side .sub {
+    font-size: 11px;
+    color: var(--ink-2);
+    font-weight: 600;
+  }
+  .vs-arrow {
+    font-size: 26px;
+    color: var(--good);
+    font-weight: 900;
+  }
+  .vs-pill {
+    background: var(--ink);
+    color: var(--highlight);
+    font-size: 14px;
+    font-weight: 800;
+    padding: 8px 16px;
+    border-radius: 999px;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+  }
+
+  /* ---------- Body ---------- */
+  .body {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1.3fr 1fr;
+    gap: 18px;
+    min-height: 0;
+  }
+
+  .panel {
+    background: var(--card);
+    border: 2px solid var(--line);
+    border-radius: 16px;
+    padding: 16px 20px;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow: hidden;
+    min-height: 0;
+  }
+
+  .panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+  .panel-title {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .panel-tag {
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: var(--accent);
+    color: #fff;
+  }
+
+  /* ---------- Per-page numbers diagram ---------- */
+  .routing {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1fr 30px 1fr 30px 1fr;
+    gap: 0;
+    align-items: stretch;
+    min-height: 0;
+  }
+
+  .lp-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    justify-content: center;
+  }
+  .lp-card {
+    background: var(--paper);
+    border: 1.5px solid var(--line);
+    border-radius: 8px;
+    padding: 8px 10px;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 8px;
+    align-items: center;
+  }
+  .lp-card .url {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 10px;
+    color: var(--ink-2);
+    font-weight: 700;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .lp-num {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11px;
+    font-weight: 800;
+    background: var(--good-bg);
+    color: var(--good);
+    padding: 3px 7px;
+    border-radius: 4px;
+    border: 1px solid var(--good-soft);
+    white-space: nowrap;
+  }
+
+  .arrow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .arrow svg {
+    width: 100%;
+    height: 100%;
+  }
+
+  /* VOIP hub */
+  .voip-hub {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(180deg, var(--accent-bg), #fff 65%);
+    border: 2px solid var(--accent);
+    border-radius: 12px;
+    padding: 14px 12px;
+    text-align: center;
+  }
+  .voip-icon {
+    width: 44px; height: 44px;
+    border-radius: 10px;
+    background: var(--accent);
+    color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 8px;
+  }
+  .voip-icon svg { width: 60%; height: 60%; fill: #fff; }
+  .voip-name {
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--accent);
+    letter-spacing: -0.01em;
+  }
+  .voip-sub {
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--ink-2);
+    margin-top: 2px;
+    line-height: 1.3;
+  }
+
+  /* CRM stack */
+  .crm-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    justify-content: center;
+  }
+  .crm-card {
+    background: var(--paper);
+    border: 1.5px solid var(--line);
+    border-radius: 8px;
+    padding: 8px 10px;
+    display: grid;
+    grid-template-columns: 24px 1fr auto;
+    gap: 8px;
+    align-items: center;
+  }
+  .crm-icon {
+    width: 24px; height: 24px;
+    border-radius: 50%;
+    background: var(--good);
+    color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px;
+    font-weight: 900;
+  }
+  .crm-meta {
+    display: flex; flex-direction: column;
+    overflow: hidden;
+  }
+  .crm-name {
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--ink);
+    letter-spacing: -0.01em;
+  }
+  .crm-src {
+    font-size: 9px;
+    font-weight: 700;
+    color: var(--muted);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .crm-time {
+    font-size: 9px;
+    color: var(--muted);
+    font-weight: 700;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    white-space: nowrap;
+  }
+
+  .routing-foot {
+    grid-column: 1 / -1;
+    margin-top: 10px;
+    background: var(--ink);
+    color: #fff;
+    border-radius: 8px;
+    padding: 8px 14px;
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .routing-foot .pill {
+    background: var(--highlight);
+    color: var(--ink);
+    padding: 1px 8px;
+    border-radius: 4px;
+    font-weight: 800;
+  }
+
+  /* ---------- Right: rules + sticky stat ---------- */
+  .rules-panel {
+    background: var(--card);
+    border: 2px solid var(--line);
+    border-radius: 16px;
+    padding: 16px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-height: 0;
+  }
+
+  .rule {
+    display: grid;
+    grid-template-columns: 24px 1fr;
+    gap: 10px;
+    padding: 6px 0;
+    border-bottom: 1px dashed var(--line);
+    font-size: 13px;
+    color: var(--ink-2);
+    line-height: 1.4;
+    font-weight: 600;
+  }
+  .rule:last-child { border-bottom: 0; }
+  .rule .icon {
+    width: 24px; height: 24px;
+    border-radius: 6px;
+    color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px;
+    font-weight: 900;
+  }
+  .rule.yes .icon { background: var(--good); }
+  .rule.no .icon  { background: var(--bad); }
+  .rule b { color: var(--ink); font-weight: 800; }
+
+  .sticky-stat {
+    margin-top: auto;
+    background: var(--good);
+    color: #fff;
+    border-radius: 12px;
+    padding: 12px 16px;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 14px;
+    align-items: center;
+  }
+  .sticky-stat .num {
+    font-size: 30px;
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    line-height: 1;
+    color: #fff;
+  }
+  .sticky-stat .lbl {
+    font-size: 12px;
+    color: rgba(255,255,255,0.92);
+    line-height: 1.35;
+    font-weight: 600;
+  }
+  .sticky-stat .lbl b {
+    background: var(--highlight);
+    color: var(--ink);
+    padding: 1px 6px;
+    border-radius: 3px;
+    font-weight: 800;
+  }
+
+  /* ---------- Footer ---------- */
+  .foot {
+    background: var(--ink);
+    color: #fff;
+    border-radius: 16px;
+    padding: 14px 28px;
+    text-align: center;
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: -0.005em;
+  }
+  .foot .hl {
+    background: var(--highlight);
+    color: var(--ink);
+    padding: 2px 9px;
+    border-radius: 5px;
+    font-weight: 800;
+  }
+
+  @media (max-width: 1100px) {
+    .frame { aspect-ratio: auto; padding: 24px 20px; }
+    h1 { font-size: 36px; }
+    .body { grid-template-columns: 1fr; }
+    .routing { grid-template-columns: 1fr; }
+    .arrow { display: none; }
+  }
+</style>
+</head>
+<body>
+  <div class="stage">
+    <div class="frame">
+
+      <!-- Header -->
+      <div class="head">
+        <div class="eyebrow">Click-to-call · the unfair shortcut</div>
+        <h1>One tap. <span class="mark">10× the conversion.</span></h1>
+        <div class="subhead">Calls capture the buyer at <strong>peak intent</strong> — the moment they're ready to talk. Forms capture them at "I might be interested." The math isn't close.</div>
+      </div>
+
+      <!-- VS strip -->
+      <div class="vs-strip">
+        <div class="vs-side call">
+          <div class="vs-num">25–40%</div>
+          <div class="lbl">
+            <span class="name">Inbound calls</span>
+            <span class="sub">close to paying customer</span>
+          </div>
+        </div>
+        <div class="vs-arrow">vs</div>
+        <div class="vs-side form">
+          <div class="vs-num">2%</div>
+          <div class="lbl">
+            <span class="name">Lead forms</span>
+            <span class="sub">close to paying customer</span>
+          </div>
+        </div>
+        <div class="vs-pill">≈ 10–12× more valuable</div>
+      </div>
+
+      <!-- Body -->
+      <div class="body">
+
+        <!-- LEFT: routing diagram -->
+        <div class="panel">
+          <div class="panel-head">
+            <div class="panel-title">Per-page numbers · VOIP · CRM</div>
+            <div class="panel-tag">Track + log</div>
+          </div>
+
+          <div class="routing">
+
+            <!-- Landing pages -->
+            <div class="lp-stack">
+              <div class="lp-card">
+                <span class="url">/landscaping-toronto</span>
+                <span class="lp-num">(416) 555-0101</span>
+              </div>
+              <div class="lp-card">
+                <span class="url">/landscaping-vancouver</span>
+                <span class="lp-num">(604) 555-0202</span>
+              </div>
+              <div class="lp-card">
+                <span class="url">/snow-removal-calgary</span>
+                <span class="lp-num">(403) 555-0303</span>
+              </div>
+              <div class="lp-card">
+                <span class="url">/tree-trimming-toronto</span>
+                <span class="lp-num">(416) 555-0404</span>
+              </div>
+            </div>
+
+            <!-- Arrow -->
+            <div class="arrow">
+              <svg viewBox="0 0 30 200" preserveAspectRatio="none">
+                <path d="M 0 30 L 24 100 L 0 30 M 0 80 L 24 100 L 0 80 M 0 130 L 24 100 L 0 130 M 0 180 L 24 100 L 0 180" stroke="#0a0a0a" stroke-width="1.5" fill="none"/>
+                <polygon points="24,100 18,96 18,104" fill="#0a0a0a"/>
+              </svg>
+            </div>
+
+            <!-- VOIP hub -->
+            <div class="voip-hub">
+              <div class="voip-icon">
+                <svg viewBox="0 0 24 24"><path d="M20 15.5c-1.25 0-2.45-.2-3.57-.57-.35-.11-.74-.03-1.02.24l-2.2 2.2c-2.83-1.44-5.15-3.75-6.59-6.58l2.2-2.21c.28-.27.36-.66.25-1.01C8.7 6.45 8.5 5.25 8.5 4c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1 0 9.39 7.61 17 17 17 .55 0 1-.45 1-1v-3.5c0-.55-.45-1-1-1z"/></svg>
+              </div>
+              <div class="voip-name">VOIP gateway</div>
+              <div class="voip-sub">Twilio / OpenPhone / Aircall</div>
+              <div class="voip-sub" style="font-weight:800; color: var(--accent); margin-top: 4px;">— not your personal phone</div>
+            </div>
+
+            <!-- Arrow -->
+            <div class="arrow">
+              <svg viewBox="0 0 30 200" preserveAspectRatio="none">
+                <line x1="0" y1="100" x2="22" y2="100" stroke="#0a0a0a" stroke-width="1.5"/>
+                <polygon points="22,100 16,96 16,104" fill="#0a0a0a"/>
+              </svg>
+            </div>
+
+            <!-- CRM stack -->
+            <div class="crm-stack">
+              <div class="crm-card">
+                <div class="crm-icon">✓</div>
+                <div class="crm-meta">
+                  <span class="crm-name">Sarah C.</span>
+                  <span class="crm-src">From: /landscaping-toronto</span>
+                </div>
+                <span class="crm-time">2m ago</span>
+              </div>
+              <div class="crm-card">
+                <div class="crm-icon">✓</div>
+                <div class="crm-meta">
+                  <span class="crm-name">Mike T.</span>
+                  <span class="crm-src">From: /tree-trimming-toronto</span>
+                </div>
+                <span class="crm-time">14m ago</span>
+              </div>
+              <div class="crm-card">
+                <div class="crm-icon">✓</div>
+                <div class="crm-meta">
+                  <span class="crm-name">Aisha K.</span>
+                  <span class="crm-src">From: /landscaping-vancouver</span>
+                </div>
+                <span class="crm-time">1h ago</span>
+              </div>
+              <div class="crm-card">
+                <div class="crm-icon">✓</div>
+                <div class="crm-meta">
+                  <span class="crm-name">Jordan P.</span>
+                  <span class="crm-src">From: /snow-removal-calgary</span>
+                </div>
+                <span class="crm-time">3h ago</span>
+              </div>
+            </div>
+
+            <!-- Bottom strip -->
+            <div class="routing-foot">
+              <span><span class="pill">Each page</span> = its own tracked number → <span class="pill">CRM</span> knows which LP earned the call.</span>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- RIGHT: rules + sticky CTA stat -->
+        <div class="rules-panel">
+          <div class="panel-head">
+            <div class="panel-title">How to set it up</div>
+            <div class="panel-tag" style="background: var(--good)">Production</div>
+          </div>
+
+          <div class="rule yes">
+            <div class="icon">✓</div>
+            <div><b>VOIP work line</b> separate from your personal phone — you should know if it's a paying call before you pick up.</div>
+          </div>
+
+          <div class="rule yes">
+            <div class="icon">✓</div>
+            <div><b>One number per landing page</b> — track which page earned the call. Without this, all calls are "anonymous."</div>
+          </div>
+
+          <div class="rule yes">
+            <div class="icon">✓</div>
+            <div><b>Auto-log into CRM</b> — caller, page, duration, transcript. Missed calls = follow-up tasks.</div>
+          </div>
+
+          <div class="rule no">
+            <div class="icon">✕</div>
+            <div><b>Generic 1-800 number</b> on every page — kills attribution, kills your testing loop.</div>
+          </div>
+
+          <div class="sticky-stat">
+            <div class="num">2–3×</div>
+            <div class="lbl">Sticky <b>tap-to-call buttons</b> on mobile can <b>2–3×</b> call volume — and <b>+8%</b> CTR on mobile ads with a phone number visible.</div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Footer -->
+      <div class="foot">
+        Calls beat forms 10×. <span class="hl">Per-page numbers</span> + <span class="hl">VOIP + CRM</span> = every call attributed and logged.
+      </div>
+
+    </div>
+  </div>
+</body>
+</html>

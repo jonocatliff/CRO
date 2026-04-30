@@ -1,4 +1,3 @@
-import Link from "next/link";
 import Logo from "./Logo";
 import { business } from "@/lib/business";
 
@@ -37,14 +36,11 @@ export default function Footer() {
 
         <div>
           <div className="text-xs font-semibold uppercase tracking-[0.18em] text-paper/60">
-            Demo versions
+            Hours
           </div>
-          <ul className="mt-4 space-y-2 text-sm text-paper/80">
-            <li><Link href="/v1/" className="hover:text-brand">v1 · Scaffold</Link></li>
-            <li><Link href="/v3/" className="hover:text-brand">v3 · Voiced post</Link></li>
-            <li><Link href="/v4/" className="hover:text-brand">v4 · Landing page</Link></li>
-            <li><Link href="/v6/" className="hover:text-brand">v6 · Technical SEO</Link></li>
-          </ul>
+          <p className="mt-4 text-sm leading-relaxed text-paper/80">
+            Mon–Sun, 24/7 emergency
+          </p>
         </div>
       </div>
 

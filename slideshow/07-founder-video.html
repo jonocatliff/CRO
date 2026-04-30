@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Founder video — 45 seconds, sell yourself</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #fdf6ec;
+    --card: #ffffff;
+    --ink: #0a0a0a;
+    --ink-2: #1f2937;
+    --muted: #6b7280;
+    --line: #e9e1d3;
+    --paper: #fafaf6;
+
+    --good: #16a34a;
+    --good-bg: #dcfce7;
+
+    --bad:  #dc2626;
+    --bad-bg: #fee2e2;
+
+    --warn: #f59e0b;
+    --warn-bg: #fef3c7;
+
+    --highlight: #fde68a;
+
+    /* Phase colors */
+    --p1: #0ea5e9;  /* intro - sky */
+    --p2: #16a34a;  /* social proof - green */
+    --p3: #f59e0b;  /* results - amber */
+    --p4: #7c3aed;  /* 3 reasons - violet */
+    --p5: #dc2626;  /* CTA - red */
+    --p6: #ec4899;  /* risk reversal - pink */
+  }
+
+  html, body {
+    height: 100%;
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  .stage {
+    width: 100vw;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 3vh 3vw;
+  }
+
+  .frame {
+    width: 100%;
+    max-width: 1760px;
+    aspect-ratio: 16 / 9;
+    padding: 38px 56px 32px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  /* ---------- Header ---------- */
+  .head { text-align: center; }
+  .eyebrow {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+  h1 {
+    font-size: 60px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1;
+  }
+  h1 .mark {
+    background: linear-gradient(180deg, transparent 60%, var(--highlight) 60%);
+    padding: 0 12px;
+  }
+  .subhead {
+    margin-top: 12px;
+    font-size: 19px;
+    color: var(--ink-2);
+    font-weight: 500;
+    max-width: 90ch;
+    margin-left: auto;
+    margin-right: auto;
+    line-height: 1.4;
+  }
+  .subhead strong { font-weight: 700; color: var(--ink); }
+
+  /* ---------- Body grid ---------- */
+  .body {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1.6fr 1fr;
+    gap: 22px;
+    min-height: 0;
+  }
+
+  .panel {
+    background: var(--card);
+    border: 2px solid var(--line);
+    border-radius: 18px;
+    padding: 18px 22px;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow: hidden;
+    min-height: 0;
+  }
+
+  .panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .panel-title {
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .panel-tag {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--ink);
+    color: #fff;
+  }
+
+  /* ---------- Video player mockup ---------- */
+  .player-wrap {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-height: 0;
+  }
+
+  .player {
+    flex: 1;
+    background: linear-gradient(180deg, #111827, #0a0a0a);
+    border-radius: 12px;
+    position: relative;
+    overflow: hidden;
+    border: 1px solid #1f2937;
+    min-height: 0;
+  }
+
+  /* Founder portrait — illustrative SVG centered */
+  .founder {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .founder svg { width: 70%; max-width: 360px; height: 100%; }
+
+  /* Play button overlay */
+  .play {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 78px; height: 78px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.96);
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 0 0 12px rgba(255,255,255,0.18);
+    cursor: pointer;
+  }
+  .play::after {
+    content: "";
+    width: 0; height: 0;
+    border-left: 22px solid var(--ink);
+    border-top: 14px solid transparent;
+    border-bottom: 14px solid transparent;
+    margin-left: 6px;
+  }
+
+  /* Recording / take indicator */
+  .take {
+    position: absolute;
+    top: 14px;
+    left: 14px;
+    background: rgba(0,0,0,0.6);
+    color: #fff;
+    border: 1px solid rgba(255,255,255,0.14);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    padding: 5px 10px;
+    border-radius: 999px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    backdrop-filter: blur(6px);
+  }
+  .take .rec {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--bad);
+    animation: pulse 1.6s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 0.5; }
+    50% { opacity: 1; }
+  }
+
+  /* Caption "subtitle" overlay */
+  .caption {
+    position: absolute;
+    left: 50%;
+    bottom: 56px;
+    transform: translateX(-50%);
+    background: rgba(0,0,0,0.75);
+    color: #fff;
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: -0.005em;
+    white-space: nowrap;
+  }
+  .caption b { color: var(--highlight); font-weight: 800; }
+
+  /* Player chrome bar */
+  .player-chrome {
+    position: absolute;
+    left: 12px; right: 12px; bottom: 12px;
+    background: rgba(0,0,0,0.55);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 8px;
+    padding: 6px 10px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    backdrop-filter: blur(6px);
+    color: rgba(255,255,255,0.9);
+    font-size: 11px;
+    font-weight: 700;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  .player-chrome .progress {
+    flex: 1;
+    height: 4px;
+    background: rgba(255,255,255,0.18);
+    border-radius: 999px;
+    overflow: hidden;
+    position: relative;
+  }
+  .player-chrome .progress::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    width: 35%;
+    background: var(--highlight);
+    border-radius: 999px;
+  }
+
+  /* ---------- 45-second timeline (under player) ---------- */
+  .timeline {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 14px 16px;
+  }
+  .timeline-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+  .timeline-title {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .timeline-total {
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--ink);
+    letter-spacing: -0.01em;
+  }
+  .timeline-total b {
+    background: var(--highlight);
+    padding: 1px 7px;
+    border-radius: 4px;
+  }
+
+  .bar {
+    display: flex;
+    height: 38px;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid var(--line);
+  }
+  .seg {
+    color: #fff;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-shadow: 0 1px 0 rgba(0,0,0,0.15);
+    border-right: 1px solid rgba(255,255,255,0.18);
+  }
+  .seg:last-child { border-right: 0; }
+  /* Widths roughly proportional to seconds: 8/7/8/10/7/5 of 45 */
+  .seg.s1 { background: var(--p1); flex: 8; }
+  .seg.s2 { background: var(--p2); flex: 7; }
+  .seg.s3 { background: var(--p3); flex: 8; }
+  .seg.s4 { background: var(--p4); flex: 10; }
+  .seg.s5 { background: var(--p5); flex: 7; }
+  .seg.s6 { background: var(--p6); flex: 5; }
+
+  .legend {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .leg {
+    text-align: center;
+  }
+  .leg .dot {
+    display: inline-block;
+    width: 9px; height: 9px;
+    border-radius: 50%;
+    margin-right: 6px;
+    vertical-align: middle;
+  }
+  .leg.s1 .dot { background: var(--p1); }
+  .leg.s2 .dot { background: var(--p2); }
+  .leg.s3 .dot { background: var(--p3); }
+  .leg.s4 .dot { background: var(--p4); }
+  .leg.s5 .dot { background: var(--p5); }
+  .leg.s6 .dot { background: var(--p6); }
+  .leg .name {
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--ink);
+    letter-spacing: -0.01em;
+    display: inline;
+  }
+  .leg .time {
+    display: block;
+    margin-top: 3px;
+    font-size: 10px;
+    color: var(--muted);
+    font-weight: 600;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+
+  /* ---------- Rules sidebar ---------- */
+  .rules-section {
+    margin-bottom: 14px;
+  }
+  .rules-h {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 10px;
+    padding-bottom: 6px;
+    border-bottom: 1px dashed var(--line);
+  }
+  .rule-item {
+    display: grid;
+    grid-template-columns: 22px 1fr;
+    gap: 10px;
+    align-items: start;
+    padding: 7px 0;
+    font-size: 13px;
+    color: var(--ink-2);
+    line-height: 1.35;
+  }
+  .rule-item .icon {
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px;
+    font-weight: 900;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .rule-item.do .icon { background: var(--good); color: #fff; }
+  .rule-item.dont .icon { background: var(--bad);  color: #fff; }
+  .rule-item .text b { color: var(--ink); font-weight: 800; }
+
+  .warn-box {
+    margin-top: auto;
+    background: var(--warn-bg);
+    border: 1.5px solid var(--warn);
+    border-radius: 12px;
+    padding: 12px 14px;
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+  }
+  .warn-box .icn {
+    width: 24px; height: 24px;
+    border-radius: 50%;
+    background: var(--warn);
+    color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px;
+    font-weight: 900;
+    flex-shrink: 0;
+  }
+  .warn-box .body {
+    font-size: 12.5px;
+    color: #92400e;
+    line-height: 1.4;
+    font-weight: 600;
+  }
+  .warn-box .body b { color: #78350f; font-weight: 800; }
+
+  /* ---------- Real result strip ---------- */
+  .result {
+    margin-top: 12px;
+    background: linear-gradient(180deg, var(--good-bg), #fff);
+    border: 2px solid var(--good);
+    border-radius: 12px;
+    padding: 12px 18px;
+    display: grid;
+    grid-template-columns: auto auto auto auto 1fr;
+    gap: 16px;
+    align-items: center;
+    box-shadow: 0 0 0 4px rgba(22,163,74,0.1);
+  }
+  .result-eyebrow {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--good);
+    border-right: 1px solid var(--good-soft, #86efac);
+    padding-right: 16px;
+    line-height: 1.2;
+  }
+  .result-eyebrow .small {
+    display: block;
+    color: var(--ink-2);
+    font-size: 10px;
+    font-weight: 700;
+    margin-top: 2px;
+    letter-spacing: 0.06em;
+  }
+  .result-num {
+    font-size: 30px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1;
+    color: var(--ink);
+  }
+  .result-num.before { color: var(--muted); text-decoration: line-through; text-decoration-color: rgba(107,114,128,0.5); }
+  .result-num.after { color: var(--good); }
+  .result-arrow { font-size: 22px; color: var(--good); font-weight: 900; }
+  .result-lift {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.25;
+  }
+  .result-lift b {
+    background: var(--good);
+    color: #fff;
+    padding: 2px 8px;
+    border-radius: 5px;
+    font-weight: 800;
+  }
+
+  /* ---------- Footer ---------- */
+  .foot {
+    background: var(--ink);
+    color: #fff;
+    border-radius: 16px;
+    padding: 18px 30px;
+    text-align: center;
+    font-size: 19px;
+    font-weight: 600;
+    letter-spacing: -0.005em;
+  }
+  .foot .hl {
+    background: var(--highlight);
+    color: var(--ink);
+    padding: 2px 9px;
+    border-radius: 5px;
+    font-weight: 800;
+  }
+
+  @media (max-width: 1100px) {
+    .frame { aspect-ratio: auto; padding: 24px 20px; }
+    h1 { font-size: 38px; }
+    .body { grid-template-columns: 1fr; }
+    .legend { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+  <div class="stage">
+    <div class="frame">
+
+      <!-- Header -->
+      <div class="head">
+        <div class="eyebrow">Founder video — 45 seconds</div>
+        <h1>Sell <span class="mark">yourself</span>. Not the company.</h1>
+        <div class="subhead">No one buys from a faceless logo. Show up on camera, smile, look human. <strong>You're not educating — you're earning trust.</strong></div>
+      </div>
+
+      <div class="body">
+
+        <!-- LEFT: Video + timeline -->
+        <div class="panel">
+          <div class="panel-head">
+            <div class="panel-title">The video on your landing page</div>
+            <div class="panel-tag">~45 seconds</div>
+          </div>
+
+          <div class="player-wrap">
+
+            <!-- Video player mockup -->
+            <div class="player">
+              <!-- Founder illustration -->
+              <div class="founder">
+                <svg viewBox="0 0 360 360" aria-hidden="true">
+                  <!-- soft warm backdrop -->
+                  <defs>
+                    <radialGradient id="bg" cx="50%" cy="40%" r="60%">
+                      <stop offset="0%" stop-color="#fef3c7"/>
+                      <stop offset="60%" stop-color="#fde68a"/>
+                      <stop offset="100%" stop-color="#fbbf24"/>
+                    </radialGradient>
+                  </defs>
+                  <rect x="0" y="0" width="360" height="360" fill="url(#bg)"/>
+                  <!-- Body / shoulders -->
+                  <path d="M 50 360 Q 60 250 180 250 Q 300 250 310 360 Z" fill="#1e3a8a"/>
+                  <!-- Collar -->
+                  <path d="M 140 270 L 180 290 L 220 270 L 220 360 L 140 360 Z" fill="#fff" opacity="0.92"/>
+                  <!-- Neck -->
+                  <rect x="160" y="195" width="40" height="60" rx="14" fill="#f7d7b3"/>
+                  <!-- Head -->
+                  <ellipse cx="180" cy="160" rx="62" ry="74" fill="#f7d7b3"/>
+                  <!-- Hair -->
+                  <path d="M 122 130 Q 130 78 180 76 Q 232 78 240 132 Q 240 110 220 100 Q 200 88 180 92 Q 160 88 140 100 Q 122 112 122 130 Z" fill="#3b2415"/>
+                  <!-- Ears -->
+                  <ellipse cx="120" cy="160" rx="8" ry="14" fill="#f7d7b3"/>
+                  <ellipse cx="240" cy="160" rx="8" ry="14" fill="#f7d7b3"/>
+                  <!-- Eyes -->
+                  <ellipse cx="158" cy="158" rx="5" ry="3.5" fill="#1f1108"/>
+                  <ellipse cx="202" cy="158" rx="5" ry="3.5" fill="#1f1108"/>
+                  <!-- Eyebrows -->
+                  <path d="M 148 144 Q 158 140 168 144" stroke="#3b2415" stroke-width="3" fill="none" stroke-linecap="round"/>
+                  <path d="M 192 144 Q 202 140 212 144" stroke="#3b2415" stroke-width="3" fill="none" stroke-linecap="round"/>
+                  <!-- Cheeks (warmth) -->
+                  <ellipse cx="142" cy="180" rx="9" ry="6" fill="#f4a079" opacity="0.5"/>
+                  <ellipse cx="218" cy="180" rx="9" ry="6" fill="#f4a079" opacity="0.5"/>
+                  <!-- Nose -->
+                  <path d="M 180 162 Q 178 178 174 184 Q 178 188 184 186" stroke="#d8a079" stroke-width="2" fill="none" stroke-linecap="round"/>
+                  <!-- Smile (genuine, slight teeth) -->
+                  <path d="M 156 198 Q 180 218 204 198" stroke="#1f1108" stroke-width="3" fill="none" stroke-linecap="round"/>
+                  <path d="M 162 200 Q 180 212 198 200 L 198 204 Q 180 213 162 204 Z" fill="#fff"/>
+                </svg>
+              </div>
+
+              <!-- Caption / subtitle -->
+              <div class="caption">"Hey, I'm Marco — <b>thanks for stopping by.</b>"</div>
+
+              <!-- Take indicator -->
+              <div class="take"><span class="rec"></span>Take 47 of 50</div>
+
+              <!-- Play button -->
+              <div class="play"></div>
+
+              <!-- Player chrome -->
+              <div class="player-chrome">
+                <span>0:16</span>
+                <div class="progress"></div>
+                <span>0:45</span>
+              </div>
+            </div>
+
+            <!-- 45s timeline -->
+            <div class="timeline">
+              <div class="timeline-head">
+                <div class="timeline-title">Script structure</div>
+                <div class="timeline-total"><b>45s total</b></div>
+              </div>
+
+              <div class="bar">
+                <div class="seg s1">Intro</div>
+                <div class="seg s2">Social proof</div>
+                <div class="seg s3">Results</div>
+                <div class="seg s4">3 reasons</div>
+                <div class="seg s5">CTA</div>
+                <div class="seg s6">Risk reversal</div>
+              </div>
+
+              <div class="legend">
+                <div class="leg s1">
+                  <span class="dot"></span><span class="name">Intro</span>
+                  <span class="time">0:00–0:08</span>
+                </div>
+                <div class="leg s2">
+                  <span class="dot"></span><span class="name">Proof</span>
+                  <span class="time">0:08–0:15</span>
+                </div>
+                <div class="leg s3">
+                  <span class="dot"></span><span class="name">Results</span>
+                  <span class="time">0:15–0:23</span>
+                </div>
+                <div class="leg s4">
+                  <span class="dot"></span><span class="name">3 reasons</span>
+                  <span class="time">0:23–0:33</span>
+                </div>
+                <div class="leg s5">
+                  <span class="dot"></span><span class="name">CTA</span>
+                  <span class="time">0:33–0:40</span>
+                </div>
+                <div class="leg s6">
+                  <span class="dot"></span><span class="name">Risk reversal</span>
+                  <span class="time">0:40–0:45</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Real result on my own site -->
+            <div class="result">
+              <div class="result-eyebrow">
+                Real result · my site
+                <span class="small">overnight, same traffic</span>
+              </div>
+              <div class="result-num before">10%</div>
+              <div class="result-arrow">→</div>
+              <div class="result-num after">15%</div>
+              <div class="result-lift">+5pp conversion <b>= +33% more leads</b></div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- RIGHT: Rules + warning -->
+        <div class="panel">
+          <div class="panel-head">
+            <div class="panel-title">How to film it</div>
+            <div class="panel-tag">Take 50</div>
+          </div>
+
+          <div class="rules-section">
+            <div class="rules-h">Do</div>
+            <div class="rule-item do">
+              <div class="icon">✓</div>
+              <div class="text"><b>Smile, look natural, look happy.</b> Approachable beats polished.</div>
+            </div>
+            <div class="rule-item do">
+              <div class="icon">✓</div>
+              <div class="text"><b>Film it 50 times.</b> The 47th take is the one you ship.</div>
+            </div>
+            <div class="rule-item do">
+              <div class="icon">✓</div>
+              <div class="text"><b>Skip the explainer.</b> They're already on the page — don't re-pitch the product.</div>
+            </div>
+          </div>
+
+          <div class="rules-section">
+            <div class="rules-h">Don't</div>
+            <div class="rule-item dont">
+              <div class="icon">✕</div>
+              <div class="text"><b>Faceless brand intro.</b> Logo animation, voice-over — convert worse than no video.</div>
+            </div>
+            <div class="rule-item dont">
+              <div class="icon">✕</div>
+              <div class="text"><b>Stiff, scripted, monotone.</b> A bad video <i>damages</i> conversion.</div>
+            </div>
+          </div>
+
+          <div class="warn-box">
+            <div class="icn">!</div>
+            <div class="body">
+              <b>Bad video > no video</b> in the wrong direction. If you can't get it natural, leave it out until you can.
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Footer -->
+      <div class="foot">
+        45 seconds. Your face. Your name. <span class="hl">No one buys from a faceless company.</span>
+      </div>
+
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Offer design — guarantee + risk reversal</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #fdf6ec;
+    --card: #ffffff;
+    --ink: #0a0a0a;
+    --ink-2: #1f2937;
+    --muted: #6b7280;
+    --line: #e9e1d3;
+    --paper: #fafaf6;
+
+    --good: #16a34a;
+    --good-bg: #dcfce7;
+    --good-soft: #86efac;
+
+    --accent: #7c3aed;
+    --accent-bg: #f3e8ff;
+    --accent-soft: #ddd6fe;
+
+    --gold: #f59e0b;
+    --gold-bg: #fef3c7;
+
+    --highlight: #fde68a;
+  }
+
+  html, body {
+    height: 100%;
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  .stage {
+    width: 100vw;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 3vh 3vw;
+  }
+
+  .frame {
+    width: 100%;
+    max-width: 1760px;
+    aspect-ratio: 16 / 9;
+    padding: 36px 56px 30px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  /* ---------- Header ---------- */
+  .head { text-align: center; }
+  .eyebrow {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+  h1 {
+    font-size: 56px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1;
+  }
+  h1 .mark {
+    background: linear-gradient(180deg, transparent 60%, var(--highlight) 60%);
+    padding: 0 12px;
+  }
+  .subhead {
+    margin-top: 12px;
+    font-size: 18px;
+    color: var(--ink-2);
+    font-weight: 500;
+    max-width: 92ch;
+    margin-left: auto;
+    margin-right: auto;
+    line-height: 1.4;
+  }
+  .subhead strong { font-weight: 700; color: var(--ink); }
+
+  /* ---------- Body ---------- */
+  .body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-height: 0;
+  }
+
+  /* Formula card */
+  .formula {
+    background: var(--ink);
+    color: #fff;
+    border-radius: 16px;
+    padding: 18px 26px;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    flex-wrap: wrap;
+  }
+  .formula-eyebrow {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--highlight);
+    flex-shrink: 0;
+    padding-right: 16px;
+    border-right: 1px solid rgba(255,255,255,0.18);
+  }
+  .formula-text {
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+    flex: 1;
+  }
+  .formula-text .slot {
+    background: var(--highlight);
+    color: var(--ink);
+    padding: 2px 10px;
+    border-radius: 6px;
+    font-weight: 800;
+    margin: 0 2px;
+    font-style: italic;
+  }
+  .formula-text .or {
+    color: rgba(255,255,255,0.5);
+    font-weight: 600;
+  }
+
+  /* Two columns: established / unfamiliar */
+  .columns {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+    min-height: 0;
+  }
+
+  .col {
+    background: var(--card);
+    border: 2px solid var(--line);
+    border-radius: 16px;
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-height: 0;
+    position: relative;
+    overflow: hidden;
+  }
+  .col.estd { border-color: var(--good); box-shadow: 0 30px 70px -32px rgba(22,163,74,0.4); }
+  .col.weird { border-color: var(--accent); box-shadow: 0 30px 70px -32px rgba(124,58,237,0.4); }
+
+  .col-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 4px;
+  }
+  .col-title {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .col.estd  .col-title { color: var(--good); }
+  .col.weird .col-title { color: var(--accent); }
+  .col-tag {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 999px;
+    color: #fff;
+  }
+  .col.estd  .col-tag { background: var(--good); }
+  .col.weird .col-tag { background: var(--accent); }
+
+  .col-h {
+    font-size: 17px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    line-height: 1.2;
+  }
+  .col-h em {
+    font-style: normal;
+    background: var(--highlight);
+    padding: 0 6px;
+  }
+  .col-sub {
+    font-size: 12.5px;
+    color: var(--muted);
+    line-height: 1.4;
+    font-weight: 500;
+  }
+
+  /* Offer cards inside column */
+  .offer {
+    background: var(--paper);
+    border: 1.5px solid var(--line);
+    border-radius: 10px;
+    padding: 11px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .offer.live {
+    background: var(--good-bg);
+    border-color: var(--good-soft);
+    border-style: dashed;
+  }
+  .offer.live-violet {
+    background: var(--accent-bg);
+    border-color: var(--accent-soft);
+    border-style: dashed;
+  }
+  .offer-meta {
+    font-size: 9.5px;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .offer-meta b { color: var(--ink); font-weight: 800; }
+  .offer.live .offer-meta b { color: var(--good); }
+  .offer.live-violet .offer-meta b { color: var(--accent); }
+
+  .offer-text {
+    font-size: 14px;
+    color: var(--ink);
+    font-weight: 600;
+    line-height: 1.35;
+    letter-spacing: -0.005em;
+  }
+  .offer-text b {
+    background: var(--highlight);
+    padding: 0 5px;
+    border-radius: 4px;
+    font-weight: 800;
+  }
+  .offer-text .strong-or {
+    background: var(--ink);
+    color: var(--highlight);
+    padding: 1px 7px;
+    border-radius: 4px;
+    font-weight: 800;
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin: 0 4px;
+  }
+
+  /* Why-it-works mini-callout */
+  .why {
+    margin-top: auto;
+    background: #fff;
+    border: 1px dashed var(--line);
+    border-radius: 10px;
+    padding: 9px 12px;
+    font-size: 12px;
+    color: var(--ink-2);
+    line-height: 1.4;
+    font-weight: 600;
+  }
+  .why b { color: var(--ink); font-weight: 800; }
+  .col.estd .why  { border-color: rgba(22,163,74,0.25); }
+  .col.weird .why { border-color: rgba(124,58,237,0.25); }
+
+  /* ---------- Footer ---------- */
+  .foot {
+    background: var(--ink);
+    color: #fff;
+    border-radius: 16px;
+    padding: 16px 28px;
+    text-align: center;
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: -0.005em;
+  }
+  .foot .hl {
+    background: var(--highlight);
+    color: var(--ink);
+    padding: 2px 9px;
+    border-radius: 5px;
+    font-weight: 800;
+  }
+
+  @media (max-width: 1100px) {
+    .frame { aspect-ratio: auto; padding: 24px 20px; }
+    h1 { font-size: 36px; }
+    .columns { grid-template-columns: 1fr; }
+    .formula { flex-direction: column; align-items: stretch; }
+    .formula-eyebrow { border-right: 0; padding-right: 0; padding-bottom: 8px; border-bottom: 1px solid rgba(255,255,255,0.18); }
+  }
+</style>
+</head>
+<body>
+  <div class="stage">
+    <div class="frame">
+
+      <!-- Header -->
+      <div class="head">
+        <div class="eyebrow">Offer design</div>
+        <h1>Make a promise. <span class="mark">Reverse the risk.</span></h1>
+        <div class="subhead">A boring service becomes a no-brainer the moment <strong>they can't lose</strong>. The formula has four slots. Fill them in.</div>
+      </div>
+
+      <div class="body">
+
+        <!-- The formula -->
+        <div class="formula">
+          <div class="formula-eyebrow">The formula</div>
+          <div class="formula-text">
+            We'll <span class="slot">[verb]</span> your <span class="slot">[metric]</span> by <span class="slot">[number]</span> in <span class="slot">[timeframe]</span>, <span class="or">or</span> <span class="slot">[risk reversal]</span>.
+          </div>
+        </div>
+
+        <!-- Two paths -->
+        <div class="columns">
+
+          <!-- LEFT: established service — use the formula -->
+          <div class="col estd">
+            <div class="col-head">
+              <div class="col-title">Path A · Established service</div>
+              <div class="col-tag">Use the formula</div>
+            </div>
+            <div class="col-h">When the buyer already <em>knows what it is</em>.</div>
+            <div class="col-sub">SEO, paid ads, lead gen, fitness coaching, plumbing — they get it. Skip the explanation. Land the guarantee.</div>
+
+            <div class="offer">
+              <div class="offer-meta">Lead-gen agency</div>
+              <div class="offer-text">"We'll generate you <b>20 leads per month</b>, <span class="strong-or">or</span> your money back."</div>
+            </div>
+
+            <div class="offer">
+              <div class="offer-meta">Performance marketing</div>
+              <div class="offer-text">"We'll increase your sales by <b>20% in 90 days</b>, <span class="strong-or">or</span> you don't pay a dime."</div>
+            </div>
+
+            <div class="offer">
+              <div class="offer-meta">AI agency · alternate</div>
+              <div class="offer-text">"We'll generate you <b>20 leads / month</b> with AI cold email, <span class="strong-or">or</span> your money back."</div>
+            </div>
+
+            <div class="why">
+              <b>Why it works</b> — they're already shopping. The guarantee removes the only thing left between "interested" and "yes."
+            </div>
+          </div>
+
+          <!-- RIGHT: unfamiliar — different shape -->
+          <div class="col weird">
+            <div class="col-head">
+              <div class="col-title">Path B · Unfamiliar / can't promise</div>
+              <div class="col-tag">Bend the formula</div>
+            </div>
+            <div class="col-h">When they <em>don't know what it is</em>, or you can't put numbers on it.</div>
+            <div class="col-sub">New categories (AI), emotional services (DJ, weddings), bespoke work — flat metrics don't fit. Sell the experience, or pay them to learn.</div>
+
+            <div class="offer live-violet">
+              <div class="offer-meta">DJ business · <b>real offer I ran</b></div>
+              <div class="offer-text">"<b>We'll take care of everything.</b> Top 1% of DJs out of 5,000+. We remove the stress of planning, so you can focus on having fun."</div>
+            </div>
+
+            <div class="offer live-violet">
+              <div class="offer-meta">AI agency · <b>currently A/B testing</b></div>
+              <div class="offer-text">"In a free 30-min call, we'll show you how to make your business up to <b>4× more profitable with AI</b>, <span class="strong-or">or</span> we'll pay you <b>$200</b> just for showing up."</div>
+            </div>
+
+            <div class="why">
+              <b>Why it works</b> — when buyers don't know the category, you have to <i>educate</i>. A $200 bribe forces them to listen long enough for the education to land.
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- Footer -->
+      <div class="foot">
+        Established service: <span class="hl">"X result, or your money back."</span> &nbsp;·&nbsp; Unfamiliar: <span class="hl">remove stress, or pay them to listen.</span>
+      </div>
+
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Beautiful websites make you $0</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #fdf6ec;
+    --card: #ffffff;
+    --ink: #0a0a0a;
+    --ink-2: #1f2937;
+    --muted: #6b7280;
+    --line: #e9e1d3;
+
+    --stamp: #dc2626;
+    --good: #16a34a;
+    --highlight: #fde68a;
+  }
+
+  html, body {
+    height: 100%;
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  .stage {
+    width: 100vw;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 3vh 3vw;
+  }
+
+  .frame {
+    width: 100%;
+    max-width: 1760px;
+    aspect-ratio: 16 / 9;
+    padding: 44px 64px 36px;
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+  }
+
+  /* ---------- Header ---------- */
+  .head { text-align: center; }
+  .eyebrow {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 12px;
+  }
+  h1 {
+    font-size: 72px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1;
+  }
+  h1 .mark {
+    background: linear-gradient(180deg, transparent 60%, var(--highlight) 60%);
+    padding: 0 12px;
+  }
+  h1 .zero {
+    color: var(--stamp);
+  }
+  .subhead {
+    margin-top: 16px;
+    font-size: 19px;
+    color: var(--ink-2);
+    font-weight: 500;
+    max-width: 78ch;
+    margin-left: auto;
+    margin-right: auto;
+    line-height: 1.4;
+  }
+  .subhead strong { font-weight: 700; color: var(--ink); }
+
+  /* ---------- Stage with mockup + stamp ---------- */
+  .canvas {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1fr;
+    grid-template-rows: 1fr auto;
+    gap: 20px;
+    min-height: 0;
+  }
+
+  .mockup-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 0;
+  }
+
+  /* Browser frame */
+  .browser {
+    width: min(960px, 100%);
+    height: 100%;
+    background: #fff;
+    border-radius: 14px;
+    border: 1px solid var(--line);
+    box-shadow:
+      0 30px 80px -30px rgba(10,10,10,0.35),
+      0 8px 22px -10px rgba(10,10,10,0.18);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .browser-bar {
+    background: #f3f0e8;
+    border-bottom: 1px solid var(--line);
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .browser-bar .dot {
+    width: 11px; height: 11px; border-radius: 50%;
+  }
+  .browser-bar .dot.r { background: #fca5a5; }
+  .browser-bar .dot.y { background: #fcd34d; }
+  .browser-bar .dot.g { background: #86efac; }
+  .browser-bar .url {
+    margin-left: 10px;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 5px 14px;
+    font-size: 11px;
+    color: var(--muted);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    flex: 1;
+    max-width: 360px;
+  }
+
+  /* Beautiful site rendered inside browser */
+  .site {
+    flex: 1;
+    background: linear-gradient(135deg, #fdf2f8 0%, #ede9fe 50%, #e0e7ff 100%);
+    padding: 24px 28px;
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    gap: 18px;
+    min-height: 0;
+    position: relative;
+  }
+  .site-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .site-logo {
+    font-family: "Bricolage Grotesque", "Playfair Display", Georgia, serif;
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    background: linear-gradient(135deg, #7c3aed, #ec4899);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .site-nav-links {
+    display: flex; gap: 18px;
+    font-size: 11px;
+    font-weight: 600;
+    color: #4c1d95;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .site-nav-cta {
+    font-size: 11px;
+    font-weight: 700;
+    background: #0a0a0a;
+    color: #fff;
+    padding: 7px 14px;
+    border-radius: 999px;
+  }
+
+  .site-hero {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: 22px;
+    align-items: center;
+  }
+  .site-hero h2 {
+    font-family: "Bricolage Grotesque", "Playfair Display", Georgia, serif;
+    font-size: 38px;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.04em;
+    color: #1e1b4b;
+  }
+  .site-hero h2 em {
+    font-style: italic;
+    background: linear-gradient(135deg, #7c3aed, #ec4899);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    font-weight: 400;
+  }
+  .site-hero p {
+    margin-top: 8px;
+    font-size: 12px;
+    color: #4c1d95;
+    line-height: 1.5;
+    max-width: 36ch;
+  }
+  .site-hero .cta-row {
+    display: flex; gap: 8px; margin-top: 12px;
+  }
+  .site-hero .cta-row .b1 {
+    background: #1e1b4b;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 8px 16px;
+    border-radius: 999px;
+  }
+  .site-hero .cta-row .b2 {
+    background: rgba(255,255,255,0.6);
+    color: #1e1b4b;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 8px 16px;
+    border-radius: 999px;
+    border: 1px solid rgba(30,27,75,0.15);
+  }
+  .site-hero .visual {
+    aspect-ratio: 1 / 1;
+    border-radius: 50%;
+    background:
+      radial-gradient(circle at 30% 30%, #fda4af, transparent 60%),
+      radial-gradient(circle at 70% 70%, #c4b5fd, transparent 60%),
+      linear-gradient(135deg, #fbcfe8, #c7d2fe);
+    box-shadow: inset 0 0 60px rgba(255,255,255,0.4);
+    max-height: 240px;
+    justify-self: end;
+    width: 100%;
+    max-width: 240px;
+  }
+
+  .site-meta {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    border-top: 1px solid rgba(30,27,75,0.1);
+    padding-top: 12px;
+    font-size: 10px;
+    color: #4c1d95;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    font-weight: 600;
+  }
+  .site-meta .dot { width: 4px; height: 4px; border-radius: 50%; background: #7c3aed; }
+
+  /* Rubber-stamp $0 overlay */
+  .stamp {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) rotate(-12deg);
+    color: var(--stamp);
+    border: 8px solid var(--stamp);
+    border-radius: 18px;
+    padding: 18px 36px 14px;
+    font-family: "Bricolage Grotesque", "Inter", sans-serif;
+    font-weight: 800;
+    text-align: center;
+    background: rgba(254, 226, 226, 0.55);
+    backdrop-filter: blur(1px);
+    box-shadow: 0 0 0 2px rgba(220,38,38,0.15);
+    pointer-events: none;
+    z-index: 5;
+    line-height: 1;
+  }
+  .stamp .big {
+    font-size: 96px;
+    letter-spacing: -0.06em;
+    display: block;
+  }
+  .stamp .small {
+    font-size: 16px;
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    margin-top: 4px;
+    opacity: 0.85;
+  }
+
+  /* ---------- Cold facts strip ---------- */
+  .facts {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+  }
+  .fact {
+    background: #fff;
+    border: 2px solid var(--line);
+    border-radius: 14px;
+    padding: 14px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .fact .num {
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1;
+    color: var(--ink);
+  }
+  .fact .num.zero { color: var(--stamp); }
+  .fact .lbl {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  /* ---------- Footer ---------- */
+  .foot {
+    background: var(--ink);
+    color: #fff;
+    border-radius: 16px;
+    padding: 20px 32px;
+    text-align: center;
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: -0.005em;
+  }
+  .foot .hl {
+    background: var(--highlight);
+    color: var(--ink);
+    padding: 2px 9px;
+    border-radius: 5px;
+    font-weight: 800;
+  }
+
+  @media (max-width: 1100px) {
+    .frame { aspect-ratio: auto; padding: 28px 24px; }
+    h1 { font-size: 44px; }
+    .facts { grid-template-columns: 1fr 1fr; }
+    .stamp .big { font-size: 56px; }
+  }
+</style>
+</head>
+<body>
+  <div class="stage">
+    <div class="frame">
+
+      <!-- Header -->
+      <div class="head">
+        <div class="eyebrow">The most expensive lie in design</div>
+        <h1>Beautiful websites make you <span class="mark zero">$0</span>.</h1>
+        <div class="subhead">No one looks at a stunning hero and reaches for a credit card. <strong>It's binary — trustworthy, or not.</strong> That's the only line that matters.</div>
+      </div>
+
+      <!-- Mockup canvas + facts strip -->
+      <div class="canvas">
+
+        <div class="mockup-wrap">
+          <!-- Browser-framed beautiful site -->
+          <div class="browser">
+            <div class="browser-bar">
+              <span class="dot r"></span>
+              <span class="dot y"></span>
+              <span class="dot g"></span>
+              <span class="url">https://award-winning-redesign.com</span>
+            </div>
+            <div class="site">
+              <div class="site-nav">
+                <div class="site-logo">Maison&amp;Co</div>
+                <div class="site-nav-links">
+                  <span>Work</span><span>Studio</span><span>Journal</span><span>Contact</span>
+                </div>
+                <div class="site-nav-cta">Book a call</div>
+              </div>
+
+              <div class="site-hero">
+                <div>
+                  <h2>Crafted with <em>intent.</em><br/>Built for the curious.</h2>
+                  <p>A studio at the intersection of clarity, craft, and quiet confidence — for brands that refuse to shout.</p>
+                  <div class="cta-row">
+                    <span class="b1">Begin a project</span>
+                    <span class="b2">View the work</span>
+                  </div>
+                </div>
+                <div class="visual"></div>
+              </div>
+
+              <div class="site-meta">
+                <span>Awwwards SOTM</span>
+                <span class="dot"></span>
+                <span>FWA Featured</span>
+                <span class="dot"></span>
+                <span>CSS Design Awards</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- $0 rubber stamp -->
+          <div class="stamp">
+            <span class="big">$0</span>
+            <span class="small">in revenue</span>
+          </div>
+        </div>
+
+        <!-- Cold-facts strip -->
+        <div class="facts">
+          <div class="fact">
+            <div class="num">$48k</div>
+            <div class="lbl">Design budget</div>
+          </div>
+          <div class="fact">
+            <div class="num">6 mo</div>
+            <div class="lbl">To launch</div>
+          </div>
+          <div class="fact">
+            <div class="num zero">0</div>
+            <div class="lbl">Paying clients</div>
+          </div>
+          <div class="fact">
+            <div class="num">3</div>
+            <div class="lbl">Design awards won</div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Footer -->
+      <div class="foot">
+        Pretty doesn't sell. <span class="hl">Good-enough-to-trust does.</span> Some of the best-converting sites are ugly.
+      </div>
+
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Brand logos — borrow their authority</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #fdf6ec;
+    --card: #ffffff;
+    --ink: #0a0a0a;
+    --ink-2: #1f2937;
+    --muted: #6b7280;
+    --line: #e9e1d3;
+    --paper: #fafaf6;
+
+    --good: #16a34a;
+    --good-bg: #dcfce7;
+
+    --accent: #1f2937;
+
+    --highlight: #fde68a;
+  }
+
+  html, body {
+    height: 100%;
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  .stage {
+    width: 100vw;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 3vh 3vw;
+  }
+
+  .frame {
+    width: 100%;
+    max-width: 1760px;
+    aspect-ratio: 16 / 9;
+    padding: 40px 56px 32px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  /* ---------- Header ---------- */
+  .head { text-align: center; }
+  .eyebrow {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 12px;
+  }
+  h1 {
+    font-size: 60px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1;
+  }
+  h1 .mark {
+    background: linear-gradient(180deg, transparent 60%, var(--highlight) 60%);
+    padding: 0 12px;
+  }
+  .subhead {
+    margin-top: 12px;
+    font-size: 19px;
+    color: var(--ink-2);
+    font-weight: 500;
+    max-width: 90ch;
+    margin-left: auto;
+    margin-right: auto;
+    line-height: 1.4;
+  }
+  .subhead strong { font-weight: 700; color: var(--ink); }
+
+  /* ---------- Body ---------- */
+  .body {
+    flex: 1;
+    display: grid;
+    grid-template-rows: 1fr auto;
+    gap: 16px;
+    min-height: 0;
+  }
+
+  /* "As seen on" hero */
+  .seen-card {
+    background: #fff;
+    border: 2px solid var(--line);
+    border-radius: 18px;
+    padding: 26px 32px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-height: 0;
+    flex: 1;
+    position: relative;
+  }
+  .seen-eyebrow {
+    text-align: center;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.32em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .seen-eyebrow .lines {
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .seen-eyebrow .lines::before,
+  .seen-eyebrow .lines::after {
+    content: "";
+    height: 1px; width: 80px;
+    background: var(--line);
+  }
+
+  .logo-grid {
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 16px;
+    align-items: center;
+    justify-items: center;
+    min-height: 0;
+  }
+
+  /* Each logo cell */
+  .logo {
+    width: 100%;
+    height: 80px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--accent);
+    filter: grayscale(0.2);
+    transition: filter 0.2s ease, opacity 0.2s ease;
+  }
+  .logo svg { max-width: 100%; max-height: 100%; }
+
+  /* Logos rendered with SVG so they look real-ish but generic */
+  .logo-name {
+    font-family: "Bricolage Grotesque", Georgia, serif;
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    font-size: 30px;
+  }
+  .logo-name.serif { font-family: Georgia, "Times New Roman", serif; font-weight: 700; font-style: italic; }
+  .logo-name.allcaps { letter-spacing: 0.18em; font-size: 22px; font-weight: 800; text-transform: uppercase; }
+  .logo-name.script { font-family: "Brush Script MT", cursive; font-size: 32px; font-weight: 400; letter-spacing: 0; }
+
+  .logo-mark {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .logo-mark .dot {
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+  .logo-mark .square {
+    width: 22px; height: 22px;
+    background: var(--accent);
+    border-radius: 4px;
+    transform: rotate(45deg);
+  }
+  .logo-mark .tri {
+    width: 0; height: 0;
+    border-left: 12px solid transparent;
+    border-right: 12px solid transparent;
+    border-bottom: 22px solid var(--accent);
+  }
+
+  /* Hidden gem of "borrowed authority" — small green check on certain logos */
+  .badge-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+  }
+  .stat {
+    background: #fff;
+    border: 2px solid var(--line);
+    border-radius: 14px;
+    padding: 14px 18px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .stat.lift {
+    border-color: var(--good);
+    background: linear-gradient(180deg, var(--good-bg), #fff 65%);
+  }
+  .stat .num {
+    font-size: 30px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1;
+    color: var(--ink);
+    flex-shrink: 0;
+  }
+  .stat.lift .num { color: var(--good); }
+  .stat .lbl {
+    font-size: 12.5px;
+    color: var(--ink-2);
+    line-height: 1.35;
+    font-weight: 600;
+  }
+  .stat .lbl b { color: var(--ink); font-weight: 800; }
+
+  /* "Borrow authority" tag floating */
+  .borrow-tag {
+    position: absolute;
+    top: 14px;
+    right: 18px;
+    background: var(--ink);
+    color: var(--highlight);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    padding: 5px 11px;
+    border-radius: 999px;
+  }
+
+  /* Two flavors row */
+  .flavors {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-top: 6px;
+  }
+  .flavor {
+    background: var(--paper);
+    border: 1px dashed var(--line);
+    border-radius: 12px;
+    padding: 10px 14px;
+  }
+  .flavor-h {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  .flavor-line {
+    font-size: 13px;
+    color: var(--ink-2);
+    font-weight: 600;
+    line-height: 1.4;
+  }
+  .flavor-line b { color: var(--ink); font-weight: 800; }
+
+  /* ---------- Footer ---------- */
+  .foot {
+    background: var(--ink);
+    color: #fff;
+    border-radius: 16px;
+    padding: 18px 30px;
+    text-align: center;
+    font-size: 19px;
+    font-weight: 600;
+    letter-spacing: -0.005em;
+  }
+  .foot .hl {
+    background: var(--highlight);
+    color: var(--ink);
+    padding: 2px 9px;
+    border-radius: 5px;
+    font-weight: 800;
+  }
+
+  @media (max-width: 1100px) {
+    .frame { aspect-ratio: auto; padding: 24px 20px; }
+    h1 { font-size: 38px; }
+    .logo-grid { grid-template-columns: repeat(3, 1fr); }
+    .badge-row, .flavors { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+  <div class="stage">
+    <div class="frame">
+
+      <!-- Header -->
+      <div class="head">
+        <div class="eyebrow">Social proof · Element 4 of 6</div>
+        <h1>"As seen on." <span class="mark">Borrow their authority.</span></h1>
+        <div class="subhead">Logos of well-known clients or media outlets do the credibility work for you. <strong>You're not claiming it — they are.</strong></div>
+      </div>
+
+      <div class="body">
+
+        <!-- Hero "As seen on" strip -->
+        <div class="seen-card">
+          <div class="borrow-tag">Up to +40% lift</div>
+
+          <div class="seen-eyebrow">
+            <span class="lines">Featured in / Trusted by</span>
+          </div>
+
+          <div class="logo-grid">
+            <div class="logo">
+              <span class="logo-name serif">Forbes</span>
+            </div>
+            <div class="logo">
+              <span class="logo-name allcaps">Bloomberg</span>
+            </div>
+            <div class="logo">
+              <div class="logo-mark">
+                <span class="dot"></span>
+                <span class="logo-name" style="font-size: 24px;">Acme&nbsp;Co.</span>
+              </div>
+            </div>
+            <div class="logo">
+              <span class="logo-name script">techcrunch</span>
+            </div>
+            <div class="logo">
+              <div class="logo-mark">
+                <span class="square"></span>
+                <span class="logo-name" style="font-size: 22px;">Northwind</span>
+              </div>
+            </div>
+            <div class="logo">
+              <span class="logo-name allcaps" style="letter-spacing: 0.3em;">WSJ</span>
+            </div>
+
+            <div class="logo">
+              <div class="logo-mark">
+                <span class="tri"></span>
+                <span class="logo-name" style="font-size: 22px;">Apex</span>
+              </div>
+            </div>
+            <div class="logo">
+              <span class="logo-name serif" style="font-size: 26px;">Inc.</span>
+            </div>
+            <div class="logo">
+              <span class="logo-name" style="font-size: 24px;">Stripe</span>
+            </div>
+            <div class="logo">
+              <div class="logo-mark">
+                <span class="dot" style="border-radius: 4px;"></span>
+                <span class="logo-name" style="font-size: 22px;">Helix Labs</span>
+              </div>
+            </div>
+            <div class="logo">
+              <span class="logo-name allcaps">FAST CO.</span>
+            </div>
+            <div class="logo">
+              <span class="logo-name" style="font-size: 22px;">Notion</span>
+            </div>
+          </div>
+
+          <!-- Two flavors -->
+          <div class="flavors">
+            <div class="flavor">
+              <div class="flavor-h">Flavor 1 — Clients</div>
+              <div class="flavor-line">Companies you've actually <b>worked with</b>. Their logos = social proof of competence.</div>
+            </div>
+            <div class="flavor">
+              <div class="flavor-h">Flavor 2 — Press</div>
+              <div class="flavor-line">Outlets that have <b>covered, mentioned, or interviewed you</b>. Borrowed editorial authority.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Stats row -->
+        <div class="badge-row">
+          <div class="stat lift">
+            <div class="num">+40%</div>
+            <div class="lbl"><b>conversion lift</b> from adding well-known logos (VWO case study).</div>
+          </div>
+          <div class="stat">
+            <div class="num">~3s</div>
+            <div class="lbl">to scan a logo strip. <b>Lower-effort proof</b> than reading any testimonial.</div>
+          </div>
+          <div class="stat">
+            <div class="num">3rd-party</div>
+            <div class="lbl">authority always beats <b>self-authored</b> claims about how good you are.</div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Footer -->
+      <div class="foot">
+        You don't claim authority. <span class="hl">You display the logos of brands that already have it.</span>
+      </div>
+
+    </div>
+  </div>
+</body>
+</html>

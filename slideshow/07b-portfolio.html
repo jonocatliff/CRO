@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Portfolio — proof of value, not work samples</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #fdf6ec;
+    --card: #ffffff;
+    --ink: #0a0a0a;
+    --ink-2: #1f2937;
+    --muted: #6b7280;
+    --line: #e9e1d3;
+    --paper: #fafaf6;
+
+    --good: #16a34a;
+    --good-bg: #dcfce7;
+    --good-soft: #86efac;
+
+    --accent: #7c3aed;
+    --accent-bg: #f3e8ff;
+
+    --highlight: #fde68a;
+  }
+
+  html, body {
+    height: 100%;
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  .stage {
+    width: 100vw;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 3vh 3vw;
+  }
+
+  .frame {
+    width: 100%;
+    max-width: 1760px;
+    aspect-ratio: 16 / 9;
+    padding: 38px 56px 30px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  /* ---------- Header ---------- */
+  .head { text-align: center; }
+  .eyebrow {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+  h1 {
+    font-size: 56px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1;
+  }
+  h1 .mark {
+    background: linear-gradient(180deg, transparent 60%, var(--highlight) 60%);
+    padding: 0 12px;
+  }
+  .subhead {
+    margin-top: 12px;
+    font-size: 18px;
+    color: var(--ink-2);
+    font-weight: 500;
+    max-width: 92ch;
+    margin-left: auto;
+    margin-right: auto;
+    line-height: 1.4;
+  }
+  .subhead strong { font-weight: 700; color: var(--ink); }
+
+  /* ---------- Body ---------- */
+  .body {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: 22px;
+    min-height: 0;
+  }
+
+  .panel {
+    background: var(--card);
+    border: 2px solid var(--line);
+    border-radius: 18px;
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow: hidden;
+    min-height: 0;
+  }
+  .panel.work { border-color: var(--accent); box-shadow: 0 30px 70px -32px rgba(124,58,237,0.4); }
+
+  .panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .panel-title {
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .panel.work .panel-title { color: var(--accent); }
+  .panel-tag {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--accent);
+    color: #fff;
+  }
+
+  /* ---------- Portfolio grid (mosaic) ---------- */
+  .mosaic {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1.2fr 1fr 1fr;
+    grid-template-rows: 1fr 1fr;
+    gap: 8px;
+    min-height: 0;
+  }
+  .tile {
+    border-radius: 10px;
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(135deg, #1a4d2e, #1e8a3e);
+    display: flex;
+    flex-direction: column;
+    justify-content: end;
+    padding: 10px 12px;
+    color: #fff;
+    border: 1px solid rgba(255,255,255,0.08);
+    min-height: 0;
+  }
+  .tile.featured {
+    grid-column: 1; grid-row: 1 / span 2;
+    background: linear-gradient(135deg, #0f4c25 0%, #1e8a3e 70%, #86efac 100%);
+  }
+  .tile.t2 { background: linear-gradient(135deg, #1a4d2e, #2d6a3e); }
+  .tile.t3 { background: linear-gradient(135deg, #176d31, #65a06f); }
+  .tile.t4 { background: linear-gradient(135deg, #0f4c25, #1e8a3e); }
+  .tile.t5 { background: linear-gradient(135deg, #2d6a3e, #86efac); }
+
+  /* Decorative SVG overlay representing project work */
+  .tile-art {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+  }
+  .tile-art svg { width: 100%; height: 100%; }
+
+  .tile-meta {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .tile-meta .left {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+  .tile-name {
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    line-height: 1.1;
+  }
+  .tile.featured .tile-name { font-size: 18px; }
+  .tile-area {
+    font-size: 10px;
+    font-weight: 600;
+    color: rgba(255,255,255,0.7);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .tile-stat {
+    background: rgba(0,0,0,0.4);
+    color: var(--highlight);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    padding: 3px 8px;
+    border-radius: 999px;
+    border: 1px solid rgba(253,230,138,0.3);
+    backdrop-filter: blur(4px);
+    white-space: nowrap;
+  }
+  .tile.featured .tile-stat {
+    font-size: 12px;
+    padding: 4px 10px;
+  }
+
+  /* "Before/after" indicator on featured tile */
+  .ba-tag {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    background: rgba(0,0,0,0.55);
+    color: #fff;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    padding: 3px 7px;
+    border-radius: 4px;
+    backdrop-filter: blur(4px);
+    z-index: 3;
+  }
+
+  /* ---------- Right column: stats + frame ---------- */
+  .stats-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    flex: 1;
+    min-height: 0;
+  }
+
+  .stat-card {
+    background: #fff;
+    border: 2px solid var(--line);
+    border-radius: 14px;
+    padding: 14px 18px;
+  }
+  .stat-card.hero {
+    border-color: var(--accent);
+    background: linear-gradient(180deg, var(--accent-bg), #fff 65%);
+  }
+  .stat-card.frame {
+    background: var(--ink);
+    color: #fff;
+    border-color: var(--ink);
+  }
+
+  .stat-num {
+    font-size: 36px;
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    line-height: 1;
+    color: var(--ink);
+  }
+  .stat-card.hero .stat-num { color: var(--accent); }
+  .stat-card.frame .stat-num { color: var(--highlight); }
+
+  .stat-eyebrow {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  .stat-card.hero .stat-eyebrow { color: var(--accent); }
+  .stat-card.frame .stat-eyebrow { color: var(--highlight); }
+
+  .stat-lbl {
+    margin-top: 6px;
+    font-size: 12.5px;
+    color: var(--ink-2);
+    line-height: 1.4;
+    font-weight: 600;
+  }
+  .stat-card.frame .stat-lbl { color: rgba(255,255,255,0.85); }
+  .stat-lbl b { color: var(--ink); font-weight: 800; }
+  .stat-card.frame .stat-lbl b { color: var(--highlight); font-weight: 800; }
+
+  /* Format checklist */
+  .formats {
+    background: var(--paper);
+    border: 1px dashed var(--line);
+    border-radius: 12px;
+    padding: 12px 16px;
+  }
+  .formats-h {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  .format {
+    display: grid;
+    grid-template-columns: 22px 1fr;
+    gap: 10px;
+    font-size: 13px;
+    color: var(--ink-2);
+    line-height: 1.35;
+    font-weight: 600;
+    padding: 4px 0;
+  }
+  .format::before {
+    content: "✓";
+    color: var(--good);
+    font-weight: 900;
+    font-size: 14px;
+    text-align: center;
+  }
+  .format b { color: var(--ink); font-weight: 800; }
+
+  /* ---------- Footer ---------- */
+  .foot {
+    background: var(--ink);
+    color: #fff;
+    border-radius: 16px;
+    padding: 16px 28px;
+    text-align: center;
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: -0.005em;
+  }
+  .foot .hl {
+    background: var(--highlight);
+    color: var(--ink);
+    padding: 2px 9px;
+    border-radius: 5px;
+    font-weight: 800;
+  }
+
+  @media (max-width: 1100px) {
+    .frame { aspect-ratio: auto; padding: 24px 20px; }
+    h1 { font-size: 36px; }
+    .body { grid-template-columns: 1fr; }
+    .mosaic { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+  <div class="stage">
+    <div class="frame">
+
+      <!-- Header -->
+      <div class="head">
+        <div class="eyebrow">Trust · element 7</div>
+        <h1>Show your <span class="mark">portfolio</span>. Make it <span class="mark">impressive</span>.</h1>
+        <div class="subhead">A portfolio isn't "work samples." It's <strong>proof of value</strong> — the closer that turns "interested" into "booked." For B2B and high-ticket services, it's often the line between 5% and 14%.</div>
+      </div>
+
+      <div class="body">
+
+        <!-- LEFT: portfolio mosaic -->
+        <div class="panel work">
+          <div class="panel-head">
+            <div class="panel-title">Portfolio · 5 featured projects</div>
+            <div class="panel-tag">Live on landing page</div>
+          </div>
+
+          <div class="mosaic">
+
+            <!-- Featured (large) -->
+            <div class="tile featured">
+              <div class="ba-tag">Before / After</div>
+              <div class="tile-art">
+                <svg viewBox="0 0 200 300" preserveAspectRatio="none">
+                  <defs>
+                    <linearGradient id="g1" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#86efac" stop-opacity="0.3"/>
+                      <stop offset="100%" stop-color="#0f4c25" stop-opacity="0.7"/>
+                    </linearGradient>
+                  </defs>
+                  <!-- Stylized landscape: trees + path -->
+                  <path d="M 0 220 Q 50 200 100 210 T 200 215 L 200 300 L 0 300 Z" fill="url(#g1)" opacity="0.9"/>
+                  <circle cx="40" cy="165" r="22" fill="#86efac" opacity="0.5"/>
+                  <rect x="36" y="180" width="8" height="15" fill="#1a4d2e" opacity="0.6"/>
+                  <circle cx="155" cy="155" r="28" fill="#86efac" opacity="0.55"/>
+                  <rect x="151" y="175" width="8" height="18" fill="#1a4d2e" opacity="0.6"/>
+                  <circle cx="100" cy="175" r="18" fill="#86efac" opacity="0.5"/>
+                  <rect x="96" y="188" width="8" height="12" fill="#1a4d2e" opacity="0.6"/>
+                  <!-- Path -->
+                  <path d="M 100 230 L 95 280 L 105 280 L 110 230 Z" fill="rgba(255,255,255,0.18)"/>
+                </svg>
+              </div>
+              <div class="tile-meta">
+                <div class="left">
+                  <div class="tile-name">Maplewood Estates</div>
+                  <div class="tile-area">Etobicoke · 3,800 sq ft</div>
+                </div>
+                <div class="tile-stat">+$48k value</div>
+              </div>
+            </div>
+
+            <!-- Smaller tiles -->
+            <div class="tile t2">
+              <div class="tile-art">
+                <svg viewBox="0 0 200 200" preserveAspectRatio="none">
+                  <rect x="0" y="130" width="200" height="70" fill="#0f4c25" opacity="0.5"/>
+                  <circle cx="50" cy="100" r="18" fill="#86efac" opacity="0.4"/>
+                  <circle cx="120" cy="90" r="22" fill="#86efac" opacity="0.4"/>
+                  <circle cx="170" cy="105" r="14" fill="#86efac" opacity="0.4"/>
+                </svg>
+              </div>
+              <div class="tile-meta">
+                <div class="left">
+                  <div class="tile-name">Bayside HQ</div>
+                  <div class="tile-area">Scarborough</div>
+                </div>
+                <div class="tile-stat">+38%</div>
+              </div>
+            </div>
+
+            <div class="tile t3">
+              <div class="tile-art">
+                <svg viewBox="0 0 200 200" preserveAspectRatio="none">
+                  <rect x="0" y="140" width="200" height="60" fill="#176d31" opacity="0.5"/>
+                  <path d="M 30 140 L 30 100 L 60 100 L 60 140 Z" fill="#1a4d2e" opacity="0.55"/>
+                  <path d="M 140 140 L 140 80 L 180 80 L 180 140 Z" fill="#1a4d2e" opacity="0.55"/>
+                  <circle cx="100" cy="115" r="20" fill="#86efac" opacity="0.45"/>
+                </svg>
+              </div>
+              <div class="tile-meta">
+                <div class="left">
+                  <div class="tile-name">Liberty Roof</div>
+                  <div class="tile-area">Liberty Village</div>
+                </div>
+                <div class="tile-stat">+$120k</div>
+              </div>
+            </div>
+
+            <div class="tile t4">
+              <div class="tile-art">
+                <svg viewBox="0 0 200 200" preserveAspectRatio="none">
+                  <path d="M 0 130 Q 50 110 100 130 T 200 125 L 200 200 L 0 200 Z" fill="#0f4c25" opacity="0.55"/>
+                  <ellipse cx="60" cy="100" rx="30" ry="14" fill="#86efac" opacity="0.4"/>
+                  <ellipse cx="140" cy="110" rx="35" ry="12" fill="#86efac" opacity="0.4"/>
+                </svg>
+              </div>
+              <div class="tile-meta">
+                <div class="left">
+                  <div class="tile-name">North York Pkwy</div>
+                  <div class="tile-area">North York</div>
+                </div>
+                <div class="tile-stat">3 mo</div>
+              </div>
+            </div>
+
+            <div class="tile t5">
+              <div class="tile-art">
+                <svg viewBox="0 0 200 200" preserveAspectRatio="none">
+                  <rect x="0" y="120" width="200" height="80" fill="#1a4d2e" opacity="0.45"/>
+                  <rect x="20" y="80" width="40" height="40" fill="#86efac" opacity="0.35"/>
+                  <rect x="80" y="60" width="40" height="60" fill="#86efac" opacity="0.4"/>
+                  <rect x="140" y="90" width="40" height="30" fill="#86efac" opacity="0.35"/>
+                </svg>
+              </div>
+              <div class="tile-meta">
+                <div class="left">
+                  <div class="tile-name">Beaches Estate</div>
+                  <div class="tile-area">Beaches</div>
+                </div>
+                <div class="tile-stat">+$72k</div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- RIGHT: stats + how-to -->
+        <div class="stats-stack">
+
+          <div class="stat-card hero">
+            <div class="stat-eyebrow">Conversion lift range</div>
+            <div class="stat-num">+10–277%</div>
+            <div class="stat-lbl">Lift from anxiety-reducing trust elements like portfolios &amp; case studies <i>(LIFT model · Conversion.com)</i>.</div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-eyebrow">B2B / agency ceiling</div>
+            <div class="stat-num">9–14%</div>
+            <div class="stat-lbl">Conversion-rate range when reputation &amp; portfolio do the heavy lifting — vs <b>6.6% median</b>.</div>
+          </div>
+
+          <div class="stat-card frame">
+            <div class="stat-eyebrow">High-performers</div>
+            <div class="stat-num">58%</div>
+            <div class="stat-lbl">of top landing pages use <b>clickable visuals</b> &amp; engaging galleries — exactly what a portfolio is.</div>
+          </div>
+
+          <div class="formats">
+            <div class="formats-h">Format that converts</div>
+            <div class="format"><span><b>Before/after pairs</b> — visual proof of transformation.</span></div>
+            <div class="format"><span><b>Real client + neighbourhood</b> — kills the "stock-photo" suspicion.</span></div>
+            <div class="format"><span><b>One stat per tile</b> — value, time, dollar lift.</span></div>
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- Footer -->
+      <div class="foot">
+        Don't ship "work samples." <span class="hl">Ship proof of value.</span> The portfolio is the closer.
+      </div>
+
+    </div>
+  </div>
+</body>
+</html>

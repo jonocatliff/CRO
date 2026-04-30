@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Video testimonials — the biggest single lever</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #fdf6ec;
+    --card: #ffffff;
+    --ink: #0a0a0a;
+    --ink-2: #1f2937;
+    --muted: #6b7280;
+    --line: #e9e1d3;
+    --paper: #fafaf6;
+
+    --accent: #7c3aed;
+    --accent-bg: #f3e8ff;
+    --accent-soft: #ddd6fe;
+
+    --good: #16a34a;
+    --good-bg: #dcfce7;
+
+    --highlight: #fde68a;
+  }
+
+  html, body {
+    height: 100%;
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  .stage {
+    width: 100vw;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 3vh 3vw;
+  }
+
+  .frame {
+    width: 100%;
+    max-width: 1760px;
+    aspect-ratio: 16 / 9;
+    padding: 40px 56px 32px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  /* ---------- Header ---------- */
+  .head { text-align: center; }
+  .eyebrow {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 12px;
+  }
+  h1 {
+    font-size: 60px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1;
+  }
+  h1 .mark {
+    background: linear-gradient(180deg, transparent 60%, var(--highlight) 60%);
+    padding: 0 12px;
+  }
+  .subhead {
+    margin-top: 14px;
+    font-size: 19px;
+    color: var(--ink-2);
+    font-weight: 500;
+    max-width: 88ch;
+    margin-left: auto;
+    margin-right: auto;
+    line-height: 1.4;
+  }
+  .subhead strong { font-weight: 700; color: var(--ink); }
+
+  /* ---------- Body ---------- */
+  .body {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: 22px;
+    min-height: 0;
+  }
+
+  .panel {
+    background: var(--card);
+    border: 2px solid var(--line);
+    border-radius: 18px;
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow: hidden;
+    min-height: 0;
+  }
+  .panel.left { border-color: var(--accent); box-shadow: 0 30px 70px -32px rgba(124,58,237,0.4); }
+
+  .panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .panel-title {
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .panel.left .panel-title { color: var(--accent); }
+  .panel-tag {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--accent);
+    color: #fff;
+  }
+
+  /* ---------- Testimonial 3x3 grid ---------- */
+  .grid {
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(3, 1fr);
+    gap: 10px;
+    min-height: 0;
+  }
+  .vid {
+    position: relative;
+    border-radius: 10px;
+    overflow: hidden;
+    background: #1f1230;
+    border: 1px solid #2a1840;
+    min-height: 0;
+  }
+  .vid svg { width: 100%; height: 100%; display: block; }
+  .vid::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.95);
+    box-shadow: 0 0 0 5px rgba(255,255,255,0.18);
+  }
+  .vid::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-38%, -50%);
+    width: 0; height: 0;
+    border-left: 11px solid var(--ink);
+    border-top: 7px solid transparent;
+    border-bottom: 7px solid transparent;
+    z-index: 2;
+  }
+  .vid .duration {
+    position: absolute;
+    bottom: 6px;
+    right: 6px;
+    background: rgba(0,0,0,0.7);
+    color: #fff;
+    font-size: 10px;
+    font-weight: 800;
+    padding: 2px 6px;
+    border-radius: 3px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    z-index: 3;
+  }
+  .vid .name {
+    position: absolute;
+    left: 6px;
+    bottom: 6px;
+    background: rgba(0,0,0,0.7);
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 3px;
+    z-index: 3;
+    letter-spacing: -0.01em;
+  }
+
+  /* "9 video minimum" overlay */
+  .nine-tag {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    background: var(--ink);
+    color: var(--highlight);
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    z-index: 4;
+  }
+  .nine-tag b { font-size: 14px; margin-right: 4px; color: #fff; }
+
+  /* ---------- Right column: stats ---------- */
+  .stats-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    flex: 1;
+    min-height: 0;
+  }
+  .stat-card {
+    background: #fff;
+    border: 2px solid var(--line);
+    border-radius: 14px;
+    padding: 14px 18px;
+  }
+  .stat-card.hero {
+    border-color: var(--accent);
+    background: linear-gradient(180deg, var(--accent-bg), #fff);
+  }
+  .stat-card.personal {
+    border-color: var(--good);
+    background: linear-gradient(180deg, var(--good-bg), #fff);
+  }
+
+  .stat-num {
+    font-size: 44px;
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    line-height: 1;
+    color: var(--ink);
+  }
+  .stat-card.hero .stat-num { color: var(--accent); }
+  .stat-card.personal .stat-num { color: var(--good); }
+  .stat-num .small { font-size: 22px; font-weight: 700; }
+  .stat-num .up { font-size: 28px; }
+
+  .stat-lbl {
+    margin-top: 6px;
+    font-size: 13px;
+    color: var(--ink-2);
+    line-height: 1.35;
+    font-weight: 600;
+  }
+  .stat-lbl b { color: var(--ink); font-weight: 800; }
+  .stat-eyebrow {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  .stat-card.hero .stat-eyebrow { color: var(--accent); }
+  .stat-card.personal .stat-eyebrow { color: var(--good); }
+
+  /* "Why it works" callout */
+  .why {
+    background: var(--paper);
+    border: 1px dashed var(--line);
+    border-radius: 12px;
+    padding: 12px 16px;
+    margin-top: auto;
+  }
+  .why-h {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  .why p {
+    font-size: 13px;
+    color: var(--ink-2);
+    line-height: 1.45;
+    font-weight: 500;
+  }
+  .why p b { color: var(--ink); font-weight: 800; }
+
+  /* ---------- Footer ---------- */
+  .foot {
+    background: var(--ink);
+    color: #fff;
+    border-radius: 16px;
+    padding: 18px 30px;
+    text-align: center;
+    font-size: 19px;
+    font-weight: 600;
+    letter-spacing: -0.005em;
+  }
+  .foot .hl {
+    background: var(--highlight);
+    color: var(--ink);
+    padding: 2px 9px;
+    border-radius: 5px;
+    font-weight: 800;
+  }
+
+  @media (max-width: 1100px) {
+    .frame { aspect-ratio: auto; padding: 24px 20px; }
+    h1 { font-size: 38px; }
+    .body { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+  <div class="stage">
+    <div class="frame">
+
+      <!-- Header -->
+      <div class="head">
+        <div class="eyebrow">Social proof · Element 1 of 6</div>
+        <h1>Video testimonials. <span class="mark">Painful but priceless.</span></h1>
+        <div class="subhead">No one likes asking for them. No one likes filming them. <strong>And they convert harder than anything else on the page</strong> — because they can't be faked.</div>
+      </div>
+
+      <div class="body">
+
+        <!-- LEFT: Video grid -->
+        <div class="panel left">
+          <div class="panel-head">
+            <div class="panel-title">9 video testimonials</div>
+            <div class="panel-tag">Real customers · ~30s each</div>
+          </div>
+
+          <div class="grid">
+            <!-- 9 thumbnails in uniform 3x3 -->
+            <div class="vid">
+              <svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice">
+                <defs>
+                  <radialGradient id="g1" cx="50%" cy="40%" r="60%">
+                    <stop offset="0%" stop-color="#fbcfe8"/>
+                    <stop offset="100%" stop-color="#7c3aed"/>
+                  </radialGradient>
+                </defs>
+                <rect width="100" height="100" fill="url(#g1)"/>
+                <ellipse cx="50" cy="42" rx="20" ry="22" fill="#f4c8a4"/>
+                <path d="M 30 38 Q 32 18 50 16 Q 68 18 70 38 Q 70 26 60 22 Q 50 20 40 22 Q 30 26 30 38" fill="#5d3a1f"/>
+                <ellipse cx="42" cy="42" rx="1.5" ry="1.5" fill="#1f1108"/>
+                <ellipse cx="58" cy="42" rx="1.5" ry="1.5" fill="#1f1108"/>
+                <path d="M 42 50 Q 50 56 58 50" stroke="#1f1108" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+                <path d="M 24 100 Q 28 70 50 70 Q 72 70 76 100 Z" fill="#1e3a8a"/>
+              </svg>
+              <span class="name">Sarah</span>
+              <span class="duration">0:32</span>
+            </div>
+
+            <!-- 8 more thumbnails -->
+            <div class="vid">
+              <svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#dbeafe"/>
+                <ellipse cx="50" cy="42" rx="20" ry="22" fill="#fcd5b3"/>
+                <path d="M 30 38 Q 32 18 50 16 Q 68 18 70 38 Q 70 26 60 22 Q 50 20 40 22 Q 30 26 30 38" fill="#1f1108"/>
+                <ellipse cx="42" cy="42" rx="1.5" ry="1.5" fill="#1f1108"/>
+                <ellipse cx="58" cy="42" rx="1.5" ry="1.5" fill="#1f1108"/>
+                <path d="M 42 50 Q 50 56 58 50" stroke="#1f1108" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+                <path d="M 24 100 Q 28 70 50 70 Q 72 70 76 100 Z" fill="#a16207"/>
+              </svg>
+              <span class="name">Mike</span>
+              <span class="duration">0:28</span>
+            </div>
+            <div class="vid">
+              <svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#fef3c7"/>
+                <ellipse cx="50" cy="42" rx="20" ry="22" fill="#e8bd97"/>
+                <path d="M 30 38 Q 32 18 50 16 Q 68 18 70 38 Z" fill="#3a1f0f"/>
+                <ellipse cx="42" cy="42" rx="1.5" ry="1.5" fill="#1f1108"/>
+                <ellipse cx="58" cy="42" rx="1.5" ry="1.5" fill="#1f1108"/>
+                <path d="M 42 50 Q 50 55 58 50" stroke="#1f1108" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+                <path d="M 24 100 Q 28 70 50 70 Q 72 70 76 100 Z" fill="#15803d"/>
+              </svg>
+              <span class="name">Aisha</span>
+              <span class="duration">0:45</span>
+            </div>
+            <div class="vid">
+              <svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#fce7f3"/>
+                <ellipse cx="50" cy="42" rx="20" ry="22" fill="#f7d7b3"/>
+                <path d="M 30 38 Q 32 18 50 16 Q 68 18 70 38" fill="#4b2510"/>
+                <ellipse cx="42" cy="42" rx="1.5" ry="1.5" fill="#1f1108"/>
+                <ellipse cx="58" cy="42" rx="1.5" ry="1.5" fill="#1f1108"/>
+                <path d="M 42 50 Q 50 56 58 50" stroke="#1f1108" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+                <path d="M 24 100 Q 28 70 50 70 Q 72 70 76 100 Z" fill="#7c2d12"/>
+              </svg>
+              <span class="name">Jordan</span>
+              <span class="duration">0:40</span>
+            </div>
+            <div class="vid">
+              <svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#dcfce7"/>
+                <ellipse cx="50" cy="42" rx="20" ry="22" fill="#d4a06a"/>
+                <path d="M 30 38 Q 34 16 50 14 Q 68 16 70 38" fill="#1a0a04"/>
+                <ellipse cx="42" cy="42" rx="1.5" ry="1.5" fill="#1f1108"/>
+                <ellipse cx="58" cy="42" rx="1.5" ry="1.5" fill="#1f1108"/>
+                <path d="M 42 50 Q 50 56 58 50" stroke="#1f1108" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+                <path d="M 24 100 Q 28 70 50 70 Q 72 70 76 100 Z" fill="#0f766e"/>
+              </svg>
+              <span class="name">Priya</span>
+              <span class="duration">0:33</span>
+            </div>
+            <div class="vid">
+              <svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#e0e7ff"/>
+                <ellipse cx="50" cy="42" rx="20" ry="22" fill="#fcd5b3"/>
+                <path d="M 30 38 Q 32 18 50 16 Q 68 18 70 38" fill="#5d3a1f"/>
+                <ellipse cx="42" cy="42" rx="1.5" ry="1.5" fill="#1f1108"/>
+                <ellipse cx="58" cy="42" rx="1.5" ry="1.5" fill="#1f1108"/>
+                <path d="M 42 50 Q 50 56 58 50" stroke="#1f1108" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+                <path d="M 24 100 Q 28 70 50 70 Q 72 70 76 100 Z" fill="#475569"/>
+              </svg>
+              <span class="name">Tom</span>
+              <span class="duration">0:36</span>
+            </div>
+            <div class="vid">
+              <svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#fed7aa"/>
+                <ellipse cx="50" cy="42" rx="20" ry="22" fill="#e8bd97"/>
+                <path d="M 30 38 Q 32 18 50 16 Q 68 18 70 38" fill="#2a1810"/>
+                <ellipse cx="42" cy="42" rx="1.5" ry="1.5" fill="#1f1108"/>
+                <ellipse cx="58" cy="42" rx="1.5" ry="1.5" fill="#1f1108"/>
+                <path d="M 42 50 Q 50 56 58 50" stroke="#1f1108" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+                <path d="M 24 100 Q 28 70 50 70 Q 72 70 76 100 Z" fill="#9a3412"/>
+              </svg>
+              <span class="name">Maria</span>
+              <span class="duration">0:29</span>
+            </div>
+            <div class="vid">
+              <svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#cffafe"/>
+                <ellipse cx="50" cy="42" rx="20" ry="22" fill="#d4a06a"/>
+                <path d="M 30 38 Q 32 18 50 16 Q 68 18 70 38" fill="#1a0a04"/>
+                <ellipse cx="42" cy="42" rx="1.5" ry="1.5" fill="#1f1108"/>
+                <ellipse cx="58" cy="42" rx="1.5" ry="1.5" fill="#1f1108"/>
+                <path d="M 42 50 Q 50 56 58 50" stroke="#1f1108" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+                <path d="M 24 100 Q 28 70 50 70 Q 72 70 76 100 Z" fill="#155e75"/>
+              </svg>
+              <span class="name">Dee</span>
+              <span class="duration">0:38</span>
+            </div>
+            <div class="vid">
+              <svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#f3e8ff"/>
+                <ellipse cx="50" cy="42" rx="20" ry="22" fill="#f7d7b3"/>
+                <path d="M 30 38 Q 32 18 50 16 Q 68 18 70 38" fill="#a16207"/>
+                <ellipse cx="42" cy="42" rx="1.5" ry="1.5" fill="#1f1108"/>
+                <ellipse cx="58" cy="42" rx="1.5" ry="1.5" fill="#1f1108"/>
+                <path d="M 42 50 Q 50 56 58 50" stroke="#1f1108" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+                <path d="M 24 100 Q 28 70 50 70 Q 72 70 76 100 Z" fill="#581c87"/>
+              </svg>
+              <span class="name">Nico</span>
+              <span class="duration">0:34</span>
+            </div>
+          </div>
+
+          <div class="nine-tag"><b>9</b>minimum</div>
+        </div>
+
+        <!-- RIGHT: Stats stack -->
+        <div class="stats-wrap">
+
+          <div class="stat-card hero">
+            <div class="stat-eyebrow">Industry stat</div>
+            <div class="stat-num">+<span class="up">80%</span></div>
+            <div class="stat-lbl">conversion lift on landing pages with video testimonials. <b>2 in 3</b> consumers say they're more likely to buy after watching one.</div>
+          </div>
+
+          <div class="stat-card personal">
+            <div class="stat-eyebrow">My previous business</div>
+            <div class="stat-num">$200 <span style="color: var(--good);">→</span> $30</div>
+            <div class="stat-lbl"><b>cost per conversion.</b> Adding video testimonials nearly single-handedly cut it 85%.</div>
+          </div>
+
+          <div class="why">
+            <div class="why-h">Why it works</div>
+            <p>Text reviews are easy to fabricate. <b>Video isn't.</b> Real face, real voice, real emotion — the brain treats it differently.</p>
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- Footer -->
+      <div class="foot">
+        Painful to collect. Worth more than every other section combined. <span class="hl">Aim for 9. Keep them short. Keep them real.</span>
+      </div>
+
+    </div>
+  </div>
+</body>
+</html>

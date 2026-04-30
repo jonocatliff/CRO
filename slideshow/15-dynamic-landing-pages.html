@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Dynamic landing pages — one per service × city</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #fdf6ec;
+    --card: #ffffff;
+    --ink: #0a0a0a;
+    --ink-2: #1f2937;
+    --muted: #6b7280;
+    --line: #e9e1d3;
+    --paper: #fafaf6;
+
+    --good: #16a34a;
+    --good-bg: #dcfce7;
+    --good-soft: #86efac;
+
+    --blue: #4285f4;
+    --gold: #f59e0b;
+
+    --highlight: #fde68a;
+  }
+
+  html, body {
+    height: 100%;
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  .stage {
+    width: 100vw;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 3vh 3vw;
+  }
+
+  .frame {
+    width: 100%;
+    max-width: 1760px;
+    aspect-ratio: 16 / 9;
+    padding: 38px 56px 30px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  /* ---------- Header ---------- */
+  .head { text-align: center; }
+  .eyebrow {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+  h1 {
+    font-size: 60px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1;
+  }
+  h1 .mark {
+    background: linear-gradient(180deg, transparent 60%, var(--highlight) 60%);
+    padding: 0 12px;
+  }
+  .subhead {
+    margin-top: 12px;
+    font-size: 18px;
+    color: var(--ink-2);
+    font-weight: 500;
+    max-width: 92ch;
+    margin-left: auto;
+    margin-right: auto;
+    line-height: 1.4;
+  }
+  .subhead strong { font-weight: 700; color: var(--ink); }
+
+  /* ---------- Body ---------- */
+  .body {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1.3fr 1fr;
+    gap: 22px;
+    min-height: 0;
+  }
+
+  .panel {
+    background: var(--card);
+    border: 2px solid var(--line);
+    border-radius: 18px;
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow: hidden;
+    min-height: 0;
+  }
+  .panel.matrix { border-color: var(--good); box-shadow: 0 30px 70px -32px rgba(22,163,74,0.4); }
+
+  .panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .panel-title {
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .panel.matrix .panel-title { color: var(--good); }
+  .panel-tag {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--good);
+    color: #fff;
+  }
+
+  /* ---------- Matrix grid ---------- */
+  .matrix-wrap {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-height: 0;
+  }
+
+  .home-bar {
+    background: var(--ink);
+    color: #fff;
+    border-radius: 10px;
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  .home-bar .dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--highlight);
+  }
+  .home-bar .label {
+    color: var(--highlight);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    margin-right: 8px;
+    padding-right: 8px;
+    border-right: 1px solid rgba(255,255,255,0.2);
+  }
+
+  .branches {
+    height: 18px;
+    background-image: linear-gradient(to bottom, var(--ink) 50%, transparent 50%);
+    background-position: 50% 0;
+    background-size: 2px 100%;
+    background-repeat: no-repeat;
+    flex-shrink: 0;
+    position: relative;
+  }
+  .branches::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    left: 8.33%;
+    right: 8.33%;
+    height: 2px;
+    background: var(--ink);
+  }
+
+  .grid {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 110px repeat(4, 1fr);
+    gap: 4px;
+    min-height: 0;
+  }
+  .grid-cell {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 8px 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .grid-cell.head-row {
+    background: var(--ink);
+    color: #fff;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    border-color: var(--ink);
+  }
+  .grid-cell.head-col {
+    background: #fff;
+    border-color: var(--line);
+    color: var(--ink);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    text-align: left;
+    justify-content: flex-start;
+    padding-left: 12px;
+  }
+  .grid-cell.lp {
+    background: var(--good-bg);
+    border-color: var(--good-soft);
+    color: var(--good);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+    text-align: center;
+    cursor: pointer;
+  }
+  .grid-cell.lp::before {
+    content: "/";
+    margin-right: 1px;
+    opacity: 0.55;
+  }
+
+  .matrix-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--ink);
+    color: #fff;
+    border-radius: 10px;
+    padding: 10px 16px;
+    margin-top: 4px;
+  }
+  .matrix-foot .left {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  .matrix-foot .left b { color: var(--highlight); font-weight: 800; }
+  .matrix-foot .right {
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--highlight);
+    letter-spacing: -0.03em;
+  }
+
+  /* ---------- Search mockups (right column) ---------- */
+  .search-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    flex: 1;
+    min-height: 0;
+  }
+
+  .search-card {
+    background: #fff;
+    border: 2px solid var(--line);
+    border-radius: 14px;
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    position: relative;
+  }
+  .search-card.match { border-color: var(--blue); }
+
+  .search-bar {
+    background: #fff;
+    border: 1.5px solid var(--line);
+    border-radius: 999px;
+    padding: 8px 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+    color: var(--ink);
+    box-shadow: 0 2px 6px rgba(10,10,10,0.04);
+  }
+  .search-bar .gicon {
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    background:
+      conic-gradient(from 0deg, var(--blue) 0 90deg, #ea4335 90deg 180deg, #fbbc05 180deg 270deg, #34a853 270deg);
+    flex-shrink: 0;
+    border: 2px solid #fff;
+  }
+  .search-bar .query {
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  .search-bar .query b {
+    background: var(--highlight);
+    padding: 0 4px;
+    border-radius: 3px;
+  }
+  .search-bar .cursor {
+    width: 1.5px;
+    height: 14px;
+    background: var(--ink);
+    margin-left: -2px;
+    animation: blink 1.1s infinite;
+  }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  .search-result {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 10px 14px;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 8px;
+    align-items: center;
+  }
+  .sr-url {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11px;
+    color: var(--good);
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  .sr-title {
+    font-size: 13px;
+    font-weight: 800;
+    color: #1a0dab;
+    margin-top: 2px;
+    letter-spacing: -0.01em;
+  }
+  .sr-snip {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 3px;
+    line-height: 1.35;
+  }
+  .sr-snip b { color: var(--ink); font-weight: 700; background: var(--highlight); padding: 0 2px; border-radius: 2px; }
+  .sr-tag {
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    padding: 4px 8px;
+    border-radius: 999px;
+    background: var(--good);
+    color: #fff;
+    white-space: nowrap;
+    align-self: start;
+  }
+
+  /* ---------- Why it works ---------- */
+  .why {
+    background: var(--ink);
+    color: #fff;
+    border-radius: 12px;
+    padding: 12px 16px;
+    margin-top: auto;
+  }
+  .why-h {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--highlight);
+    margin-bottom: 4px;
+  }
+  .why p {
+    font-size: 12.5px;
+    line-height: 1.4;
+    font-weight: 600;
+    color: rgba(255,255,255,0.92);
+  }
+  .why p b { color: var(--highlight); font-weight: 800; }
+
+  /* ---------- Footer ---------- */
+  .foot {
+    background: var(--ink);
+    color: #fff;
+    border-radius: 16px;
+    padding: 16px 28px;
+    text-align: center;
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: -0.005em;
+  }
+  .foot .hl {
+    background: var(--highlight);
+    color: var(--ink);
+    padding: 2px 9px;
+    border-radius: 5px;
+    font-weight: 800;
+  }
+
+  @media (max-width: 1100px) {
+    .frame { aspect-ratio: auto; padding: 24px 20px; }
+    h1 { font-size: 38px; }
+    .body { grid-template-columns: 1fr; }
+    .grid { grid-template-columns: 90px repeat(4, 1fr); }
+  }
+</style>
+</head>
+<body>
+  <div class="stage">
+    <div class="frame">
+
+      <!-- Header -->
+      <div class="head">
+        <div class="eyebrow">Traffic-source specificity</div>
+        <h1>One home page. <span class="mark">Many landing pages.</span></h1>
+        <div class="subhead">People search <strong>"[service] [city]"</strong>. Build a page for every combination — even when the service itself is online, the keyword still wins.</div>
+      </div>
+
+      <div class="body">
+
+        <!-- LEFT: Matrix -->
+        <div class="panel matrix">
+          <div class="panel-head">
+            <div class="panel-title">Service × city = landing page</div>
+            <div class="panel-tag">Multiplies coverage</div>
+          </div>
+
+          <div class="matrix-wrap">
+
+            <div class="home-bar">
+              <span class="dot"></span>
+              <span class="label">Home</span>
+              <span>yourcompany.com</span>
+            </div>
+
+            <div class="branches"></div>
+
+            <div class="grid">
+              <div class="grid-cell head-row" style="background: transparent; border: none;"></div>
+              <div class="grid-cell head-row">Toronto</div>
+              <div class="grid-cell head-row">Vancouver</div>
+              <div class="grid-cell head-row">Montreal</div>
+              <div class="grid-cell head-row">Calgary</div>
+
+              <div class="grid-cell head-col">Landscaping</div>
+              <div class="grid-cell lp">landscaping-toronto</div>
+              <div class="grid-cell lp">landscaping-vancouver</div>
+              <div class="grid-cell lp">landscaping-montreal</div>
+              <div class="grid-cell lp">landscaping-calgary</div>
+
+              <div class="grid-cell head-col">Lawn mowing</div>
+              <div class="grid-cell lp">lawn-mowing-toronto</div>
+              <div class="grid-cell lp">lawn-mowing-vancouver</div>
+              <div class="grid-cell lp">lawn-mowing-montreal</div>
+              <div class="grid-cell lp">lawn-mowing-calgary</div>
+
+              <div class="grid-cell head-col">Tree trimming</div>
+              <div class="grid-cell lp">tree-trimming-toronto</div>
+              <div class="grid-cell lp">tree-trimming-vancouver</div>
+              <div class="grid-cell lp">tree-trimming-montreal</div>
+              <div class="grid-cell lp">tree-trimming-calgary</div>
+
+              <div class="grid-cell head-col">Snow removal</div>
+              <div class="grid-cell lp">snow-removal-toronto</div>
+              <div class="grid-cell lp">snow-removal-vancouver</div>
+              <div class="grid-cell lp">snow-removal-montreal</div>
+              <div class="grid-cell lp">snow-removal-calgary</div>
+            </div>
+
+            <div class="matrix-foot">
+              <div class="left">4 services × 4 cities = <b>16 unique landing pages</b></div>
+              <div class="right">×16</div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- RIGHT: Search examples + why -->
+        <div class="search-stack">
+
+          <div class="search-card match">
+            <div class="search-bar">
+              <span class="gicon"></span>
+              <span class="query">tree trimming <b>toronto</b></span>
+              <span class="cursor"></span>
+            </div>
+            <div class="search-result">
+              <div>
+                <div class="sr-url">yourcompany.com › tree-trimming-toronto</div>
+                <div class="sr-title">Tree Trimming in Toronto · Same-day quotes</div>
+                <div class="sr-snip">Licensed arborists. <b>Toronto</b>-based crews, on-site within 24 hrs.</div>
+              </div>
+              <div class="sr-tag">Exact match</div>
+            </div>
+          </div>
+
+          <div class="search-card match">
+            <div class="search-bar">
+              <span class="gicon"></span>
+              <span class="query">lawn mowing <b>toronto</b></span>
+              <span class="cursor"></span>
+            </div>
+            <div class="search-result">
+              <div>
+                <div class="sr-url">yourcompany.com › lawn-mowing-toronto</div>
+                <div class="sr-title">Lawn Mowing — Toronto · Weekly &amp; one-off</div>
+                <div class="sr-snip"><b>Toronto</b> lawns. Same crew every visit. From $45.</div>
+              </div>
+              <div class="sr-tag">Exact match</div>
+            </div>
+          </div>
+
+          <div class="search-card match">
+            <div class="search-bar">
+              <span class="gicon"></span>
+              <span class="query">ai cold email agency</span>
+              <span class="cursor"></span>
+            </div>
+            <div class="search-result">
+              <div>
+                <div class="sr-url">yourcompany.com › ai-cold-email</div>
+                <div class="sr-title">AI Cold Email · 20 leads/mo or money back</div>
+                <div class="sr-snip">Online services skip the city — <b>just service intent.</b></div>
+              </div>
+              <div class="sr-tag">Online OK</div>
+            </div>
+          </div>
+
+          <!-- Why -->
+          <div class="why">
+            <div class="why-h">Why it wins</div>
+            <p>Google ranks <b>specificity over breadth</b>. A page titled exactly "tree trimming Toronto" beats a generic services page <b>every time</b> — and so does the matching ad.</p>
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- Footer -->
+      <div class="foot">
+        Build the matrix. <span class="hl">One page per [service] [city]</span> — that's how SEO and ads compound.
+      </div>
+
+    </div>
+  </div>
+</body>
+</html>

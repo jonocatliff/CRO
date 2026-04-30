@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Heat maps + Claude — see what visitors do</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #fdf6ec;
+    --card: #ffffff;
+    --ink: #0a0a0a;
+    --ink-2: #1f2937;
+    --muted: #6b7280;
+    --line: #e9e1d3;
+    --paper: #fafaf6;
+
+    --good: #16a34a;
+    --good-bg: #dcfce7;
+    --good-soft: #86efac;
+
+    --bad: #dc2626;
+    --warn: #f59e0b;
+
+    --highlight: #fde68a;
+
+    --term-bg: #0d1117;
+    --term-fg: #e6edf3;
+    --term-muted: #7d8590;
+    --term-blue: #79c0ff;
+    --term-green: #7ee787;
+    --term-yellow: #ffd33d;
+    --term-purple: #d2a8ff;
+    --term-pink: #ff7b72;
+
+    --clarity: #0078d4;
+  }
+
+  html, body {
+    height: 100%;
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  .stage {
+    width: 100vw;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 3vh 3vw;
+  }
+
+  .frame {
+    width: 100%;
+    max-width: 1760px;
+    aspect-ratio: 16 / 9;
+    padding: 38px 56px 30px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  /* ---------- Header ---------- */
+  .head { text-align: center; }
+  .eyebrow {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+  h1 {
+    font-size: 56px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1;
+  }
+  h1 .mark {
+    background: linear-gradient(180deg, transparent 60%, var(--highlight) 60%);
+    padding: 0 12px;
+  }
+  .subhead {
+    margin-top: 12px;
+    font-size: 18px;
+    color: var(--ink-2);
+    font-weight: 500;
+    max-width: 92ch;
+    margin-left: auto;
+    margin-right: auto;
+    line-height: 1.4;
+  }
+  .subhead strong { font-weight: 700; color: var(--ink); }
+
+  /* ---------- Body ---------- */
+  .body {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: 22px;
+    min-height: 0;
+  }
+
+  .panel {
+    background: var(--card);
+    border: 2px solid var(--line);
+    border-radius: 18px;
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow: hidden;
+    min-height: 0;
+  }
+  .panel.clarity { border-color: var(--clarity); }
+
+  .panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .panel-title {
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .panel.clarity .panel-title { color: var(--clarity); }
+  .panel-title .ms-logo {
+    display: inline-grid;
+    grid-template-columns: 6px 6px;
+    gap: 1px;
+  }
+  .panel-title .ms-logo span {
+    width: 6px; height: 6px;
+  }
+  .panel-title .ms-logo span:nth-child(1) { background: #f25022; }
+  .panel-title .ms-logo span:nth-child(2) { background: #7fba00; }
+  .panel-title .ms-logo span:nth-child(3) { background: #00a4ef; }
+  .panel-title .ms-logo span:nth-child(4) { background: #ffb900; }
+
+  .panel-tag {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 999px;
+    color: #fff;
+  }
+  .panel.clarity .panel-tag { background: var(--clarity); }
+
+  /* ---------- Heat-mapped mock page ---------- */
+  .heat-stage {
+    flex: 1;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 0;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .heat-page {
+    width: 100%;
+    max-width: 560px;
+    height: 100%;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    overflow: hidden;
+    position: relative;
+    box-shadow: 0 14px 36px -16px rgba(10,10,10,0.25);
+    display: flex;
+    flex-direction: column;
+  }
+  .hp-bar {
+    background: #f3f0e8;
+    border-bottom: 1px solid var(--line);
+    padding: 8px 12px;
+    display: flex; gap: 6px; align-items: center;
+    flex-shrink: 0;
+  }
+  .hp-bar .d { width: 8px; height: 8px; border-radius: 50%; }
+  .hp-bar .r { background: #fca5a5; }
+  .hp-bar .y { background: #fcd34d; }
+  .hp-bar .g { background: #86efac; }
+
+  .hp-content {
+    flex: 1;
+    padding: 16px 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    position: relative;
+    min-height: 0;
+  }
+  .hp-h {
+    height: 10px;
+    width: 70%;
+    background: var(--ink);
+    border-radius: 2px;
+  }
+  .hp-l {
+    height: 4px;
+    background: var(--ink-2);
+    opacity: 0.5;
+    border-radius: 1px;
+  }
+  .hp-l.l1 { width: 92%; }
+  .hp-l.l2 { width: 75%; }
+
+  .hp-fake {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 8px 12px;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--ink-2);
+    letter-spacing: -0.01em;
+    margin-top: 4px;
+  }
+  .hp-form {
+    background: var(--paper);
+    border: 1.5px solid var(--good);
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin-top: 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .hp-form .field {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    height: 16px;
+  }
+  .hp-form .submit {
+    height: 18px;
+    background: var(--good);
+    border-radius: 4px;
+    width: 50%;
+    margin-top: 2px;
+  }
+
+  /* Heat blobs */
+  .blob {
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 2;
+    mix-blend-mode: multiply;
+  }
+  .blob.hot {
+    background: radial-gradient(circle, rgba(220,38,38,0.6) 0%, rgba(220,38,38,0.3) 40%, rgba(220,38,38,0) 70%);
+  }
+  .blob.warm {
+    background: radial-gradient(circle, rgba(245,158,11,0.55) 0%, rgba(245,158,11,0.25) 40%, rgba(245,158,11,0) 70%);
+  }
+  .blob.cool {
+    background: radial-gradient(circle, rgba(14,165,233,0.45) 0%, rgba(14,165,233,0.18) 40%, rgba(14,165,233,0) 70%);
+  }
+
+  /* Annotations pinned to the heatmap */
+  .pin {
+    position: absolute;
+    background: var(--ink);
+    color: #fff;
+    border-radius: 8px;
+    padding: 6px 10px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: -0.005em;
+    z-index: 5;
+    box-shadow: 0 8px 20px -8px rgba(0,0,0,0.4);
+    max-width: 180px;
+    line-height: 1.3;
+  }
+  .pin b { color: var(--highlight); font-weight: 800; }
+  .pin::after {
+    content: "";
+    position: absolute;
+    width: 0; height: 0;
+    border: 5px solid transparent;
+  }
+  .pin.dot {
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    padding: 0;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--highlight);
+    font-size: 11px;
+    max-width: none;
+  }
+
+  /* Right-side legend strip */
+  .legend {
+    background: rgba(0,0,0,0.78);
+    border-radius: 10px;
+    padding: 8px 10px;
+    color: #fff;
+    position: absolute;
+    bottom: 16px;
+    right: 16px;
+    display: flex;
+    gap: 12px;
+    backdrop-filter: blur(6px);
+    z-index: 6;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+  }
+  .legend span {
+    display: flex; align-items: center; gap: 5px;
+  }
+  .legend span::before {
+    content: "";
+    width: 9px; height: 9px;
+    border-radius: 50%;
+  }
+  .legend .h::before { background: rgba(220,38,38,0.85); }
+  .legend .w::before { background: rgba(245,158,11,0.85); }
+  .legend .c::before { background: rgba(14,165,233,0.7); }
+
+  /* ---------- Right column: Claude analysis ---------- */
+  .terminal {
+    background: var(--term-bg);
+    border-radius: 16px;
+    border: 1px solid #1f2933;
+    box-shadow: 0 30px 70px -32px rgba(13,17,23,0.6);
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .term-bar {
+    background: #161b22;
+    border-bottom: 1px solid #21262d;
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .term-bar .dot {
+    width: 11px; height: 11px; border-radius: 50%;
+  }
+  .term-bar .r { background: #ff5f57; }
+  .term-bar .y { background: #febc2e; }
+  .term-bar .g { background: #28c840; }
+  .term-bar .title {
+    margin-left: 12px;
+    color: var(--term-muted);
+    font-size: 11px;
+    font-weight: 700;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  .term-bar .pill {
+    margin-left: auto;
+    background: rgba(255,255,255,0.08);
+    color: var(--term-fg);
+    border-radius: 999px;
+    padding: 3px 9px;
+    font-size: 10px;
+    font-weight: 800;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+
+  .term-body {
+    flex: 1;
+    padding: 16px 18px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12.5px;
+    color: var(--term-fg);
+    line-height: 1.55;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-height: 0;
+  }
+
+  .me-line {
+    display: flex;
+    gap: 8px;
+    align-items: start;
+  }
+  .me-line .gt { color: var(--term-green); flex-shrink: 0; }
+  .me-line .text {
+    color: var(--term-fg);
+    font-weight: 600;
+  }
+  .me-line .text .pill {
+    background: rgba(125,168,255,0.12);
+    color: var(--term-blue);
+    border: 1px solid rgba(125,168,255,0.3);
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-size: 11.5px;
+    font-weight: 700;
+  }
+
+  .findings {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-left: 3px solid var(--term-purple);
+    border-radius: 8px;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .find-h {
+    color: var(--term-purple);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    margin-bottom: 2px;
+  }
+  .finding {
+    display: grid;
+    grid-template-columns: 22px 1fr;
+    gap: 10px;
+    font-family: "Inter", sans-serif;
+    font-size: 12.5px;
+    color: rgba(230,237,243,0.92);
+    line-height: 1.4;
+    font-weight: 500;
+  }
+  .finding .num {
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.1);
+    color: var(--term-yellow);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px;
+    font-weight: 800;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  .finding b { color: var(--term-yellow); font-weight: 800; }
+  .finding .fix {
+    display: block;
+    color: var(--term-green);
+    font-size: 11.5px;
+    margin-top: 3px;
+    font-weight: 700;
+  }
+  .finding .fix::before { content: "✓ "; }
+
+  .hp-foot {
+    margin-top: auto;
+    color: var(--term-muted);
+    font-size: 11px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-weight: 700;
+  }
+  .hp-foot .ok { color: var(--term-green); font-weight: 800; }
+
+  /* ---------- Footer ---------- */
+  .foot {
+    background: var(--ink);
+    color: #fff;
+    border-radius: 16px;
+    padding: 16px 28px;
+    text-align: center;
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: -0.005em;
+  }
+  .foot .hl {
+    background: var(--highlight);
+    color: var(--ink);
+    padding: 2px 9px;
+    border-radius: 5px;
+    font-weight: 800;
+  }
+
+  @media (max-width: 1100px) {
+    .frame { aspect-ratio: auto; padding: 24px 20px; }
+    h1 { font-size: 36px; }
+    .body { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+  <div class="stage">
+    <div class="frame">
+
+      <!-- Header -->
+      <div class="head">
+        <div class="eyebrow">Watch your visitors. Then fix what they hit.</div>
+        <h1>Heat maps tell you the truth. <span class="mark">Claude tells you the fix.</span></h1>
+        <div class="subhead">Microsoft Clarity records every click and scroll. <strong>Paste the report into Claude</strong> and let it write the patch.</div>
+      </div>
+
+      <div class="body">
+
+        <!-- LEFT: Heat-mapped mock page -->
+        <div class="panel clarity">
+          <div class="panel-head">
+            <div class="panel-title">
+              <span class="ms-logo"><span></span><span></span><span></span><span></span></span>
+              Microsoft Clarity · click + scroll heatmap
+            </div>
+            <div class="panel-tag">Live recording</div>
+          </div>
+
+          <div class="heat-stage">
+            <div class="heat-page">
+              <div class="hp-bar">
+                <span class="d r"></span><span class="d y"></span><span class="d g"></span>
+              </div>
+
+              <div class="hp-content">
+                <div class="hp-h"></div>
+                <div class="hp-l l1"></div>
+                <div class="hp-l l2"></div>
+
+                <!-- Fake "this looks clickable but isn't" element -->
+                <div class="hp-fake">★ "Limited-time offer" badge</div>
+
+                <div class="hp-l l1"></div>
+                <div class="hp-l l2"></div>
+                <div class="hp-l l1"></div>
+
+                <!-- Form (long, abandonment) -->
+                <div class="hp-form">
+                  <div class="field"></div>
+                  <div class="field"></div>
+                  <div class="field"></div>
+                  <div class="field"></div>
+                  <div class="field"></div>
+                  <div class="submit"></div>
+                </div>
+
+                <!-- Heat blobs -->
+                <!-- Hot click on non-clickable badge -->
+                <div class="blob hot" style="top: 36%; left: 14%; width: 90px; height: 90px;"></div>
+                <!-- Warm form-top engagement -->
+                <div class="blob warm" style="top: 60%; left: 30%; width: 110px; height: 70px;"></div>
+                <!-- Cool / abandonment at submit -->
+                <div class="blob cool" style="top: 86%; left: 16%; width: 130px; height: 90px;"></div>
+
+                <!-- Pins / annotations -->
+                <div class="pin" style="top: 32%; right: 12px; max-width: 170px;">
+                  <b>23 clicks</b> on a non-clickable badge — visitors think it's a button.
+                </div>
+
+                <div class="pin" style="top: 70%; right: 12px; max-width: 170px;">
+                  <b>61% drop-off</b> at field 3 of the form.
+                </div>
+              </div>
+            </div>
+
+            <div class="legend">
+              <span class="h">Hot · clicks</span>
+              <span class="w">Warm · attention</span>
+              <span class="c">Cool · abandoned</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT: Claude terminal -->
+        <div class="terminal">
+          <div class="term-bar">
+            <span class="dot r"></span>
+            <span class="dot y"></span>
+            <span class="dot g"></span>
+            <span class="title">claude · clarity-report.csv</span>
+            <span class="pill">/analyze</span>
+          </div>
+
+          <div class="term-body">
+
+            <div class="me-line">
+              <span class="gt">›</span>
+              <span class="text">
+                Here's <span class="pill">clarity-export.csv</span> + 8 session recordings. What's broken on the LP?
+              </span>
+            </div>
+
+            <div class="findings">
+              <div class="find-h">3 things to fix · ranked</div>
+
+              <div class="finding">
+                <div class="num">1</div>
+                <div>
+                  <b>"Limited-time" badge</b> looks like a CTA. <b>23 misclicks</b> per 100 visitors.
+                  <span class="fix">Add `cursor: not-allowed`, or make it a real link to the offer.</span>
+                </div>
+              </div>
+
+              <div class="finding">
+                <div class="num">2</div>
+                <div>
+                  <b>Form drops 61%</b> at the 3rd field ("How did you hear about us?"). Not required for the lead.
+                  <span class="fix">Cut it. Move to a post-submit page.</span>
+                </div>
+              </div>
+
+              <div class="finding">
+                <div class="num">3</div>
+                <div>
+                  <b>Section 4 (testimonials)</b> never gets viewed on mobile — sticky CTA covers it.
+                  <span class="fix">Hide sticky CTA when testimonials section is in viewport.</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="hp-foot">
+              <span class="ok">✓</span> Patch drafted in 3 files · ready to commit
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Footer -->
+      <div class="foot">
+        Stop guessing where visitors get stuck. <span class="hl">Watch them. Then fix exactly that.</span>
+      </div>
+
+    </div>
+  </div>
+</body>
+</html>

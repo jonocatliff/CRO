@@ -1,19 +1,19 @@
-import Hero from "@/components/home/Hero";
-import FeatureGrid from "@/components/home/FeatureGrid";
-import HowItWorks from "@/components/home/HowItWorks";
-import Testimonials from "@/components/home/Testimonials";
-import ServiceAreas from "@/components/home/ServiceAreas";
-import FinalCta from "@/components/home/FinalCta";
+import V1Hero from "@/components/v1/Hero";
+import V1About from "@/components/v1/About";
+import V1Services from "@/components/v1/Services";
+import V1Projects from "@/components/v1/Projects";
+import V1Testimonials from "@/components/v1/Testimonials";
+import V1BlogSection from "@/components/v1/BlogSection";
 
-export default function HomePage() {
+export default function V1HomePage() {
   return (
     <>
-      <Hero />
-      <FeatureGrid />
-      <HowItWorks />
-      <Testimonials />
-      <ServiceAreas />
-      <FinalCta />
+      <V1Hero />
+      <V1About />
+      <V1Services />
+      <V1Projects />
+      <V1Testimonials />
+      <V1BlogSection />
     </>
   );
 }

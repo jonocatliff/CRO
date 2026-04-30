@@ -107,12 +107,20 @@ export function renderInline(text: string): ReactNode[] {
     },
     {
       re: /\[([^\]]+)\]\(([^)]+)\)/,
-      render: (m) =>
-        createElement(
-          "a",
-          { key: key++, href: m[2], className: "text-brand underline-offset-4 hover:underline" },
-          m[1],
-        ),
+      render: (m) => {
+        const href = m[2];
+        const isExternal = /^https?:\/\//i.test(href);
+        const props: Record<string, string> = {
+          key: String(key++),
+          href,
+          className: "text-brand underline-offset-4 hover:underline",
+        };
+        if (isExternal) {
+          props.target = "_blank";
+          props.rel = "noopener nofollow";
+        }
+        return createElement("a", props, m[1]);
+      },
     },
   ];
 

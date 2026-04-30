@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Speed-to-lead — call in 1 minute, win 391% more</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #fdf6ec;
+    --card: #ffffff;
+    --ink: #0a0a0a;
+    --ink-2: #1f2937;
+    --muted: #6b7280;
+    --line: #e9e1d3;
+    --paper: #fafaf6;
+
+    --hot:    #f59e0b;
+    --hot-bg: #fef3c7;
+    --hot-2:  #ea580c;
+
+    --good:   #16a34a;
+    --good-bg: #dcfce7;
+
+    --highlight: #fde68a;
+  }
+
+  html, body {
+    height: 100%;
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  .stage {
+    width: 100vw;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 3vh 3vw;
+  }
+
+  .frame {
+    width: 100%;
+    max-width: 1760px;
+    aspect-ratio: 16 / 9;
+    padding: 38px 56px 30px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  /* ---------- Header ---------- */
+  .head { text-align: center; }
+  .eyebrow {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 12px;
+  }
+  h1 {
+    font-size: 60px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1;
+  }
+  h1 .mark {
+    background: linear-gradient(180deg, transparent 60%, var(--highlight) 60%);
+    padding: 0 12px;
+  }
+  .subhead {
+    margin-top: 12px;
+    font-size: 18px;
+    color: var(--ink-2);
+    font-weight: 500;
+    max-width: 88ch;
+    margin-left: auto;
+    margin-right: auto;
+    line-height: 1.4;
+  }
+  .subhead strong { font-weight: 700; color: var(--ink); }
+
+  /* ---------- Body ---------- */
+  .body {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: 22px;
+    min-height: 0;
+  }
+
+  /* ---------- Chart panel ---------- */
+  .chart-panel {
+    background: var(--card);
+    border: 2px solid var(--hot);
+    border-radius: 18px;
+    padding: 18px 22px;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    box-shadow: 0 30px 70px -32px rgba(245,158,11,0.4);
+  }
+  .chart-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+  .chart-title {
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--hot);
+  }
+  .chart-sub {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    margin-top: 2px;
+    letter-spacing: -0.005em;
+  }
+  .chart-tag {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--hot);
+    color: #fff;
+  }
+
+  .bars {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    min-height: 0;
+    margin-bottom: 14px;
+  }
+
+  .row {
+    display: grid;
+    grid-template-columns: 56px 1fr;
+    gap: 14px;
+    align-items: center;
+  }
+  .row .time {
+    text-align: right;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+    letter-spacing: -0.005em;
+  }
+  .row.hot .time { color: var(--hot); font-weight: 800; }
+
+  .track {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    height: 32px;
+    overflow: hidden;
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+  .fill {
+    height: 100%;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding: 0 12px;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+  }
+  .row.r1 .fill { width: 100%;  background: linear-gradient(90deg, var(--hot), var(--hot-2)); box-shadow: 0 0 0 3px rgba(245,158,11,0.18); }
+  .row.r2 .fill { width: 41%;   background: linear-gradient(90deg, rgba(245,158,11,0.85), rgba(234,88,12,0.85)); }
+  .row.r3 .fill { width: 25%;   background: linear-gradient(90deg, rgba(245,158,11,0.7), rgba(234,88,12,0.7)); }
+  .row.r4 .fill { width: 16%;   background: linear-gradient(90deg, rgba(148,163,184,0.7), rgba(100,116,139,0.7)); }
+  .row.r5 .fill { width: 9.2%;  background: linear-gradient(90deg, rgba(148,163,184,0.55), rgba(100,116,139,0.55)); }
+  .row.r6 .fill { width: 6.1%;  background: linear-gradient(90deg, rgba(148,163,184,0.45), rgba(100,116,139,0.45)); }
+  .row.r7 .fill { width: 4.3%;  background: linear-gradient(90deg, rgba(148,163,184,0.4), rgba(100,116,139,0.4)); }
+
+  .row.r5 .fill,
+  .row.r6 .fill,
+  .row.r7 .fill {
+    justify-content: flex-start;
+  }
+  .row.r4 .fill { color: #fff; }
+  .row.r5 .fill,
+  .row.r6 .fill,
+  .row.r7 .fill { color: transparent; }
+
+  .row.r5 .ext,
+  .row.r6 .ext,
+  .row.r7 .ext {
+    position: absolute;
+    left: calc(var(--w) + 12px);
+    color: var(--ink-2);
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+  }
+
+  /* Hero callout below chart */
+  .callout {
+    background: linear-gradient(180deg, var(--hot-bg), #fff 70%);
+    border: 1.5px solid var(--hot);
+    border-radius: 12px;
+    padding: 14px 16px;
+    display: grid;
+    grid-template-columns: 38px 1fr;
+    gap: 12px;
+    align-items: start;
+  }
+  .callout-icon {
+    width: 38px; height: 38px;
+    border-radius: 10px;
+    background: var(--hot);
+    color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px;
+    flex-shrink: 0;
+  }
+  .callout-text .h {
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--ink);
+    letter-spacing: -0.015em;
+    line-height: 1.2;
+  }
+  .callout-text .h b {
+    background: var(--highlight);
+    padding: 1px 7px;
+    border-radius: 4px;
+    font-weight: 800;
+  }
+  .callout-text .sub {
+    font-size: 12.5px;
+    color: var(--ink-2);
+    margin-top: 4px;
+    line-height: 1.4;
+    font-weight: 600;
+  }
+  .callout-text .src {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 6px;
+    font-weight: 600;
+  }
+  .callout-text .src a {
+    color: var(--ink-2);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  /* ---------- Right column: 1-min vs 30-min comparison ---------- */
+  .compare {
+    background: var(--card);
+    border: 2px solid var(--line);
+    border-radius: 18px;
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-height: 0;
+  }
+  .cmp-h {
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .cmp-card {
+    background: var(--paper);
+    border: 1.5px solid var(--line);
+    border-radius: 12px;
+    padding: 14px 16px;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 14px;
+    align-items: center;
+  }
+  .cmp-card.win {
+    background: linear-gradient(180deg, var(--hot-bg), #fff 70%);
+    border-color: var(--hot);
+    box-shadow: 0 0 0 4px rgba(245,158,11,0.1);
+  }
+
+  .cmp-num {
+    font-size: 36px;
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    line-height: 1;
+    color: var(--ink);
+    flex-shrink: 0;
+  }
+  .cmp-card.win .cmp-num { color: var(--hot-2); }
+  .cmp-num .small { font-size: 18px; font-weight: 700; color: var(--muted); }
+
+  .cmp-meta .name {
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--muted);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+  .cmp-card.win .cmp-meta .name { color: var(--hot-2); }
+  .cmp-meta .lift {
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    margin-top: 2px;
+  }
+  .cmp-card.win .cmp-meta .lift {
+    background: var(--hot);
+    color: #fff;
+    display: inline-block;
+    padding: 1px 9px;
+    border-radius: 5px;
+  }
+
+  .between {
+    text-align: center;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding: 2px 0;
+  }
+
+  .takeaway {
+    margin-top: auto;
+    background: var(--ink);
+    color: #fff;
+    border-radius: 12px;
+    padding: 12px 16px;
+    display: grid;
+    grid-template-columns: 32px 1fr;
+    gap: 12px;
+    align-items: center;
+  }
+  .takeaway .icon {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    background: var(--highlight);
+    color: var(--ink);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 900;
+    font-size: 16px;
+  }
+  .takeaway .body {
+    font-size: 13px;
+    color: rgba(255,255,255,0.92);
+    line-height: 1.4;
+    font-weight: 600;
+  }
+  .takeaway .body b { color: var(--highlight); font-weight: 800; }
+
+  /* ---------- Calendar trick strip ---------- */
+  .cal-strip {
+    background: linear-gradient(180deg, var(--good-bg), #fff 70%);
+    border: 2px solid var(--good);
+    border-radius: 14px;
+    padding: 14px 22px;
+    display: grid;
+    grid-template-columns: 100px 1fr auto;
+    gap: 18px;
+    align-items: center;
+    margin-top: 14px;
+  }
+  .cal-mini {
+    background: #fff;
+    border: 1.5px solid var(--good);
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 8px 18px -10px rgba(22,163,74,0.4);
+  }
+  .cal-head {
+    background: var(--good);
+    color: #fff;
+    font-size: 10px;
+    font-weight: 800;
+    padding: 4px 6px;
+    letter-spacing: 0.06em;
+    text-align: center;
+    text-transform: uppercase;
+  }
+  .cal-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 1px;
+    padding: 4px;
+    background: #eef2f0;
+  }
+  .cal-cell {
+    aspect-ratio: 1;
+    background: #fff;
+    font-size: 7px;
+    font-weight: 700;
+    color: var(--ink-2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .cal-cell.dim { color: rgba(0,0,0,0.2); }
+  .cal-cell.taken { background: #dcfce7; color: var(--good); }
+  .cal-cell.pick {
+    background: var(--good);
+    color: #fff;
+    box-shadow: 0 0 0 2px rgba(22,163,74,0.4);
+    border-radius: 50%;
+  }
+
+  .cal-text {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .cal-eyebrow {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--good);
+  }
+  .cal-line {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.35;
+    letter-spacing: -0.005em;
+  }
+  .cal-line b { color: var(--good); font-weight: 800; }
+  .cal-sub {
+    font-size: 12px;
+    color: var(--ink-2);
+    font-weight: 600;
+    line-height: 1.35;
+  }
+
+  .cal-stat {
+    text-align: right;
+  }
+  .cal-stat .num {
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1;
+    color: var(--good);
+  }
+  .cal-stat .lbl {
+    font-size: 10px;
+    font-weight: 800;
+    color: var(--muted);
+    margin-top: 3px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  /* ---------- Footer ---------- */
+  .foot {
+    background: var(--ink);
+    color: #fff;
+    border-radius: 16px;
+    padding: 16px 28px;
+    text-align: center;
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: -0.005em;
+  }
+  .foot .hl {
+    background: var(--highlight);
+    color: var(--ink);
+    padding: 2px 9px;
+    border-radius: 5px;
+    font-weight: 800;
+  }
+
+  @media (max-width: 1100px) {
+    .frame { aspect-ratio: auto; padding: 24px 20px; }
+    h1 { font-size: 38px; }
+    .body { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+  <div class="stage">
+    <div class="frame">
+
+      <!-- Header -->
+      <div class="head">
+        <div class="eyebrow">Speed-to-lead — the unfair lever</div>
+        <h1>Call in <span class="mark">1 minute</span>. Convert <span class="mark">391%</span> more.</h1>
+        <div class="subhead">All the conversion work happens before they fill the form. <strong>The next 60 seconds determine whether they buy.</strong></div>
+      </div>
+
+      <div class="body">
+
+        <!-- LEFT: bar chart -->
+        <div class="chart-panel">
+          <div class="chart-head">
+            <div>
+              <div class="chart-title">Lead response time vs conversion</div>
+              <div class="chart-sub">How quickly you call back determines whether they convert.</div>
+            </div>
+            <div class="chart-tag">Speed wins</div>
+          </div>
+
+          <div class="bars">
+
+            <div class="row r1 hot">
+              <div class="time">1 min</div>
+              <div class="track">
+                <div class="fill">+391%</div>
+              </div>
+            </div>
+
+            <div class="row r2 hot">
+              <div class="time">2 min</div>
+              <div class="track">
+                <div class="fill">+160%</div>
+              </div>
+            </div>
+
+            <div class="row r3 hot">
+              <div class="time">3 min</div>
+              <div class="track">
+                <div class="fill">+98%</div>
+              </div>
+            </div>
+
+            <div class="row r4">
+              <div class="time">30 min</div>
+              <div class="track">
+                <div class="fill">+62%</div>
+              </div>
+            </div>
+
+            <div class="row r5">
+              <div class="time">1 hr</div>
+              <div class="track">
+                <div class="fill">+36%</div>
+                <span class="ext" style="--w: 9.2%;">+36%</span>
+              </div>
+            </div>
+
+            <div class="row r6">
+              <div class="time">5 hrs</div>
+              <div class="track">
+                <div class="fill">+24%</div>
+                <span class="ext" style="--w: 6.1%;">+24%</span>
+              </div>
+            </div>
+
+            <div class="row r7">
+              <div class="time">1 day</div>
+              <div class="track">
+                <div class="fill">+17%</div>
+                <span class="ext" style="--w: 4.3%;">+17%</span>
+              </div>
+            </div>
+
+          </div>
+
+          <div class="callout">
+            <div class="callout-icon">⚡</div>
+            <div class="callout-text">
+              <div class="h">Calling within <b>1 minute</b> = +391% conversions vs no call.</div>
+              <div class="sub">After 30 minutes, the advantage drops by 84%. Every minute is a knife in your conversion rate.</div>
+              <div class="src">Source: Harvard Business Review — "The Short Life of Online Sales Leads."</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT: comparison + takeaway -->
+        <div class="compare">
+          <div class="cmp-h">1 minute vs 30 minutes</div>
+
+          <div class="cmp-card win">
+            <div class="cmp-num">1<span class="small">min</span></div>
+            <div class="cmp-meta">
+              <div class="name">If you call now</div>
+              <div class="lift">+391%</div>
+            </div>
+          </div>
+
+          <div class="between">↓ wait 29 minutes ↓</div>
+
+          <div class="cmp-card">
+            <div class="cmp-num">30<span class="small">min</span></div>
+            <div class="cmp-meta">
+              <div class="name">Same lead, half hour later</div>
+              <div class="lift">+62%</div>
+            </div>
+          </div>
+
+          <div class="takeaway">
+            <div class="icon">!</div>
+            <div class="body">Auto-route every form-fill to a real phone, ringing in real time. <b>Ringing &gt; emailing.</b> Every time.</div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Calendar strip — let them book themselves -->
+      <div class="cal-strip">
+        <div class="cal-mini">
+          <div class="cal-head">Pick a time</div>
+          <div class="cal-grid">
+            <div class="cal-cell dim">M</div>
+            <div class="cal-cell dim">T</div>
+            <div class="cal-cell dim">W</div>
+            <div class="cal-cell dim">T</div>
+            <div class="cal-cell dim">F</div>
+            <div class="cal-cell dim">S</div>
+            <div class="cal-cell dim">S</div>
+            <div class="cal-cell">1</div>
+            <div class="cal-cell">2</div>
+            <div class="cal-cell taken">3</div>
+            <div class="cal-cell pick">4</div>
+            <div class="cal-cell">5</div>
+            <div class="cal-cell taken">6</div>
+            <div class="cal-cell">7</div>
+          </div>
+        </div>
+
+        <div class="cal-text">
+          <div class="cal-eyebrow">Even better than calling fast</div>
+          <div class="cal-line">Drop a <b>calendar widget on /thank-you</b> so they book the call themselves — instantly.</div>
+          <div class="cal-sub">You still captured their info on the form, so you call back if they don't book. But many <b>will</b> book — and a held slot is a near-100% close.</div>
+        </div>
+
+        <div class="cal-stat">
+          <div class="num">~100%</div>
+          <div class="lbl">show-up rate<br/>on held slots</div>
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <div class="foot">
+        Your conversion rate isn't built on the page. <span class="hl">It's built in the first 60 seconds after submit.</span>
+      </div>
+
+    </div>
+  </div>
+</body>
+</html>

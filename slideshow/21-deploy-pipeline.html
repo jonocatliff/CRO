@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Deploy live — Claude Code → GitHub → Vercel</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #fdf6ec;
+    --card: #ffffff;
+    --ink: #0a0a0a;
+    --ink-2: #1f2937;
+    --muted: #6b7280;
+    --line: #e9e1d3;
+    --paper: #fafaf6;
+
+    --good: #16a34a;
+    --good-bg: #dcfce7;
+    --good-soft: #86efac;
+
+    --highlight: #fde68a;
+
+    /* Brand-ish accents */
+    --claude: #cc785c;
+    --claude-bg: #fdf2ed;
+    --gh: #0d1117;
+    --gh-bg: #f6f8fa;
+    --vercel: #0a0a0a;
+    --vercel-bg: #f4f4f4;
+  }
+
+  html, body {
+    height: 100%;
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  .stage {
+    width: 100vw;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 3vh 3vw;
+  }
+
+  .frame {
+    width: 100%;
+    max-width: 1760px;
+    aspect-ratio: 16 / 9;
+    padding: 40px 56px 32px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  /* ---------- Header ---------- */
+  .head { text-align: center; }
+  .eyebrow {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 12px;
+  }
+  h1 {
+    font-size: 56px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1;
+  }
+  h1 .mark {
+    background: linear-gradient(180deg, transparent 60%, var(--highlight) 60%);
+    padding: 0 12px;
+  }
+  .subhead {
+    margin-top: 12px;
+    font-size: 18px;
+    color: var(--ink-2);
+    font-weight: 500;
+    max-width: 90ch;
+    margin-left: auto;
+    margin-right: auto;
+    line-height: 1.4;
+  }
+  .subhead strong { font-weight: 700; color: var(--ink); }
+
+  /* ---------- Pipeline ---------- */
+  .pipeline {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1fr 60px 1fr 60px 1fr;
+    gap: 0;
+    align-items: stretch;
+    min-height: 0;
+  }
+
+  .stage-card {
+    background: var(--card);
+    border: 2px solid var(--line);
+    border-radius: 18px;
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-height: 0;
+    position: relative;
+    overflow: hidden;
+  }
+  .stage-card.s1 { border-color: var(--claude); box-shadow: 0 30px 70px -32px rgba(204,120,92,0.4); }
+  .stage-card.s2 { border-color: var(--gh);     box-shadow: 0 30px 70px -32px rgba(13,17,23,0.35); }
+  .stage-card.s3 { border-color: var(--vercel); background: var(--ink); color: #fff; box-shadow: 0 30px 70px -32px rgba(0,0,0,0.5); }
+
+  .stage-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding-bottom: 8px;
+    border-bottom: 1px dashed var(--line);
+  }
+  .stage-card.s3 .stage-head { border-bottom-color: rgba(255,255,255,0.15); }
+  .stage-num {
+    width: 26px; height: 26px;
+    border-radius: 7px;
+    background: var(--ink);
+    color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12px;
+    font-weight: 800;
+    flex-shrink: 0;
+  }
+  .stage-card.s1 .stage-num { background: var(--claude); }
+  .stage-card.s3 .stage-num { background: var(--highlight); color: var(--ink); }
+  .stage-name {
+    font-size: 17px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+  .stage-tag {
+    margin-left: auto;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    border-radius: 999px;
+    color: #fff;
+  }
+  .stage-card.s1 .stage-tag { background: var(--claude); }
+  .stage-card.s2 .stage-tag { background: var(--gh); }
+  .stage-card.s3 .stage-tag { background: var(--highlight); color: var(--ink); }
+
+  /* Connecting arrows */
+  .arrow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+  .arrow::before {
+    content: "";
+    width: 100%;
+    height: 3px;
+    background: linear-gradient(90deg, transparent, var(--ink) 30%, var(--ink) 70%, transparent);
+  }
+  .arrow::after {
+    content: "";
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 0; height: 0;
+    border-left: 12px solid var(--ink);
+    border-top: 8px solid transparent;
+    border-bottom: 8px solid transparent;
+  }
+  .arrow .label {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: var(--bg);
+    color: var(--muted);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    white-space: nowrap;
+  }
+
+  /* ---------- Stage content visuals ---------- */
+
+  /* Stage 1 — Claude Code terminal */
+  .claude-term {
+    flex: 1;
+    background: #1f1411;
+    border-radius: 10px;
+    padding: 12px 14px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11.5px;
+    color: #fde7d8;
+    line-height: 1.55;
+    overflow: hidden;
+  }
+  .claude-term .gt { color: var(--claude); margin-right: 6px; }
+  .claude-term .cmd { color: #ffd6c2; font-weight: 700; }
+  .claude-term .ok { color: #7ee787; }
+  .claude-term .dim { color: rgba(253,231,216,0.5); }
+  .claude-term .file { color: #79c0ff; }
+
+  /* Stage 2 — GitHub commit panel */
+  .gh-panel {
+    flex: 1;
+    background: var(--gh-bg);
+    border: 1px solid #d8dee4;
+    border-radius: 10px;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    overflow: hidden;
+    font-size: 12px;
+  }
+  .gh-row {
+    display: grid;
+    grid-template-columns: 22px 1fr auto;
+    gap: 8px;
+    align-items: center;
+    padding: 6px 8px;
+    background: #fff;
+    border: 1px solid #e1e7ed;
+    border-radius: 6px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11px;
+  }
+  .gh-row .check {
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    background: var(--good);
+    color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px;
+    font-weight: 900;
+  }
+  .gh-row .text { color: var(--gh); font-weight: 700; }
+  .gh-row .text .tag {
+    color: #57606a;
+    font-weight: 600;
+    margin-left: 4px;
+  }
+  .gh-row .hash {
+    color: #57606a;
+    font-size: 10px;
+    font-weight: 700;
+  }
+  .gh-stats {
+    display: flex;
+    gap: 12px;
+    padding: 8px 12px;
+    background: #fff;
+    border: 1px solid #e1e7ed;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    color: #57606a;
+    margin-top: auto;
+  }
+  .gh-stats .add { color: var(--good); }
+  .gh-stats .del { color: var(--gh); opacity: 0.6; }
+  .gh-branch {
+    background: #ddf4ff;
+    border: 1px solid #54aeff;
+    color: #0969da;
+    padding: 3px 8px;
+    border-radius: 999px;
+    font-size: 10px;
+    font-weight: 800;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+
+  /* Stage 3 — Vercel deploy */
+  .vercel-panel {
+    flex: 1;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 10px;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    overflow: hidden;
+  }
+  .v-row {
+    display: grid;
+    grid-template-columns: 14px 1fr auto;
+    gap: 10px;
+    align-items: center;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11.5px;
+    padding: 5px 0;
+    color: rgba(255,255,255,0.85);
+  }
+  .v-row .led {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--good);
+    box-shadow: 0 0 8px var(--good);
+  }
+  .v-row .led.pending {
+    background: var(--highlight);
+    box-shadow: 0 0 8px var(--highlight);
+    animation: pulse 1.5s ease-in-out infinite;
+  }
+  @keyframes pulse { 50% { opacity: 0.45; } }
+  .v-row .step { font-weight: 700; }
+  .v-row .time { color: rgba(255,255,255,0.5); font-size: 10px; }
+
+  .vercel-url {
+    margin-top: auto;
+    background: rgba(253,230,138,0.1);
+    border: 1px solid rgba(253,230,138,0.35);
+    border-radius: 8px;
+    padding: 10px 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11px;
+    color: var(--highlight);
+    font-weight: 800;
+  }
+  .vercel-url .live-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--good);
+    box-shadow: 0 0 0 4px rgba(22,163,74,0.25);
+    flex-shrink: 0;
+  }
+  .vercel-url .live-tag {
+    margin-left: auto;
+    background: var(--good);
+    color: #fff;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    padding: 3px 7px;
+    border-radius: 4px;
+  }
+
+  /* ---------- Bottom callout ---------- */
+  .bottom-bar {
+    background: var(--ink);
+    color: #fff;
+    border-radius: 12px;
+    padding: 12px 22px;
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 18px;
+    align-items: center;
+  }
+  .bb-eyebrow {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--highlight);
+    border-right: 1px solid rgba(255,255,255,0.18);
+    padding-right: 16px;
+  }
+  .bb-line {
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.3;
+    color: rgba(255,255,255,0.92);
+    letter-spacing: -0.005em;
+  }
+  .bb-line b {
+    background: var(--highlight);
+    color: var(--ink);
+    padding: 1px 7px;
+    border-radius: 4px;
+    font-weight: 800;
+  }
+  .bb-time {
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    color: var(--highlight);
+    line-height: 1;
+  }
+
+  /* ---------- Footer ---------- */
+  .foot {
+    background: var(--ink);
+    color: #fff;
+    border-radius: 16px;
+    padding: 16px 28px;
+    text-align: center;
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: -0.005em;
+  }
+  .foot .hl {
+    background: var(--highlight);
+    color: var(--ink);
+    padding: 2px 9px;
+    border-radius: 5px;
+    font-weight: 800;
+  }
+
+  @media (max-width: 1100px) {
+    .frame { aspect-ratio: auto; padding: 24px 20px; }
+    h1 { font-size: 38px; }
+    .pipeline { grid-template-columns: 1fr; }
+    .arrow { display: none; }
+  }
+</style>
+</head>
+<body>
+  <div class="stage">
+    <div class="frame">
+
+      <!-- Header -->
+      <div class="head">
+        <div class="eyebrow">Ship it</div>
+        <h1>Edit. Push. <span class="mark">Live in 60 seconds.</span></h1>
+        <div class="subhead">Claude Code writes the changes. GitHub stores the history. <strong>Vercel deploys on every commit</strong> — no FTP, no CI hand-rolling.</div>
+      </div>
+
+      <!-- 3-stage pipeline -->
+      <div class="pipeline">
+
+        <!-- Stage 1: Claude Code -->
+        <div class="stage-card s1">
+          <div class="stage-head">
+            <div class="stage-num">1</div>
+            <div class="stage-name">Claude Code</div>
+            <div class="stage-tag">Edit</div>
+          </div>
+
+          <div class="claude-term">
+<span class="gt">›</span><span class="cmd">/page service:"snow removal" city:"Calgary"</span><br/>
+<span class="ok">✓</span> Drafted from <span class="file">CLAUDE.md</span>+<span class="file">voice.md</span><br/>
+<span class="ok">✓</span> Wrote <span class="file">app/landing/snow-removal-calgary/</span><br/>
+<span class="ok">✓</span> Form action UTM-tagged<br/><br/>
+<span class="gt">›</span><span class="cmd">git add . && git commit -m "feat: snow LP"</span><br/>
+<span class="dim">[main 8f3a1c2] feat: snow LP</span><br/>
+<span class="dim">3 files changed, 248 insertions</span><br/>
+<span class="gt">›</span><span class="cmd">git push</span>
+          </div>
+        </div>
+
+        <!-- Arrow 1 -->
+        <div class="arrow"></div>
+
+        <!-- Stage 2: GitHub -->
+        <div class="stage-card s2">
+          <div class="stage-head">
+            <div class="stage-num">2</div>
+            <div class="stage-name">GitHub</div>
+            <div class="stage-tag">Source of truth</div>
+          </div>
+
+          <div class="gh-panel">
+            <div class="gh-row">
+              <span class="check">✓</span>
+              <span class="text">feat: snow removal LP <span class="tag">main</span></span>
+              <span class="hash">8f3a1c2</span>
+            </div>
+            <div class="gh-row">
+              <span class="check">✓</span>
+              <span class="text">fix: cut field 3 of form <span class="tag">main</span></span>
+              <span class="hash">d2eb71f</span>
+            </div>
+            <div class="gh-row">
+              <span class="check">✓</span>
+              <span class="text">feat: 3 video testimonials <span class="tag">main</span></span>
+              <span class="hash">a91b08e</span>
+            </div>
+
+            <div class="gh-stats">
+              <span class="add">+412 −38</span>
+              <span class="del">3 commits</span>
+              <span class="gh-branch">main</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Arrow 2 -->
+        <div class="arrow"></div>
+
+        <!-- Stage 3: Vercel -->
+        <div class="stage-card s3">
+          <div class="stage-head">
+            <div class="stage-num">3</div>
+            <div class="stage-name">Vercel</div>
+            <div class="stage-tag">Live</div>
+          </div>
+
+          <div class="vercel-panel">
+            <div class="v-row">
+              <span class="led"></span>
+              <span class="step">Cloning repository</span>
+              <span class="time">3s</span>
+            </div>
+            <div class="v-row">
+              <span class="led"></span>
+              <span class="step">Installing dependencies</span>
+              <span class="time">14s</span>
+            </div>
+            <div class="v-row">
+              <span class="led"></span>
+              <span class="step">Building static pages</span>
+              <span class="time">22s</span>
+            </div>
+            <div class="v-row">
+              <span class="led"></span>
+              <span class="step">Deploying to edge</span>
+              <span class="time">8s</span>
+            </div>
+            <div class="v-row">
+              <span class="led pending"></span>
+              <span class="step">Cache invalidation</span>
+              <span class="time">2s</span>
+            </div>
+
+            <div class="vercel-url">
+              <span class="live-dot"></span>
+              <span>yourcompany.com</span>
+              <span class="live-tag">Live</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Time callout -->
+      <div class="bottom-bar">
+        <div class="bb-eyebrow">Edit → live</div>
+        <div class="bb-line">Most edits go from Claude Code to public URL in <b>under 60 seconds</b>. Every commit deploys automatically.</div>
+        <div class="bb-time">~49s</div>
+      </div>
+
+      <!-- Footer -->
+      <div class="foot">
+        Three tools. <span class="hl">One pipeline.</span> Nothing in between.
+      </div>
+
+    </div>
+  </div>
+</body>
+</html>
