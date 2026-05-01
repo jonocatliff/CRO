@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Sell benefits, not features</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #fdf6ec;
+    --card: #ffffff;
+    --ink: #0a0a0a;
+    --ink-2: #1f2937;
+    --muted: #6b7280;
+    --line: #e9e1d3;
+    --paper: #fafaf6;
+
+    --good: #16a34a;
+    --good-bg: #dcfce7;
+    --good-soft: #86efac;
+
+    --bad:  #dc2626;
+    --bad-bg: #fee2e2;
+    --bad-soft: #fecaca;
+
+    --highlight: #fde68a;
+  }
+
+  html, body {
+    height: 100%;
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  .stage {
+    width: 100vw;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 3vh 3vw;
+  }
+
+  .frame {
+    width: 100%;
+    max-width: 1760px;
+    aspect-ratio: 16 / 9;
+    padding: 38px 56px 30px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  /* ---------- Header ---------- */
+  .head { text-align: center; }
+  .eyebrow {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+  h1 {
+    font-size: 60px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1;
+  }
+  h1 .mark {
+    background: linear-gradient(180deg, transparent 60%, var(--highlight) 60%);
+    padding: 0 12px;
+  }
+  .subhead {
+    margin-top: 12px;
+    font-size: 19px;
+    color: var(--ink-2);
+    font-weight: 500;
+    max-width: 92ch;
+    margin-left: auto;
+    margin-right: auto;
+    line-height: 1.4;
+  }
+  .subhead strong { font-weight: 700; color: var(--ink); }
+
+  /* ---------- Body ---------- */
+  .body {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 22px;
+    min-height: 0;
+  }
+
+  .col {
+    background: var(--card);
+    border: 2px solid var(--line);
+    border-radius: 18px;
+    padding: 18px 22px;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow: hidden;
+    min-height: 0;
+  }
+  .col.bad  { border-color: var(--bad);  background: linear-gradient(180deg, var(--bad-bg), #fff 70%); }
+  .col.good { border-color: var(--good); background: linear-gradient(180deg, var(--good-bg), #fff 70%); box-shadow: 0 30px 70px -32px rgba(22,163,74,0.4); }
+
+  .col-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+  .col-title {
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+  .col.bad  .col-title { color: var(--bad); }
+  .col.good .col-title { color: var(--good); }
+  .col-tag {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 999px;
+    color: #fff;
+  }
+  .col.bad  .col-tag { background: var(--bad); }
+  .col.good .col-tag { background: var(--good); }
+
+  .col-h {
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+    color: var(--ink);
+    margin-bottom: 4px;
+  }
+  .col-sub {
+    font-size: 13px;
+    color: var(--muted);
+    font-weight: 500;
+    line-height: 1.4;
+    margin-bottom: 14px;
+  }
+
+  .item-list {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    overflow: hidden;
+  }
+  .item {
+    display: grid;
+    grid-template-columns: 26px 1fr;
+    gap: 12px;
+    align-items: center;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: -0.005em;
+    color: var(--ink);
+  }
+  .item .icon {
+    width: 26px; height: 26px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 900;
+    font-size: 14px;
+    color: #fff;
+  }
+  .col.bad  .item .icon { background: var(--bad); }
+  .col.good .item .icon { background: var(--good); }
+  .col.bad  .item       { color: var(--ink-2); }
+
+  /* ---------- Translation table ---------- */
+  .translate {
+    background: var(--ink);
+    color: #fff;
+    border-radius: 14px;
+    padding: 14px 22px;
+    display: grid;
+    grid-template-columns: auto 1fr 24px 1fr;
+    gap: 16px;
+    align-items: center;
+  }
+  .tr-label {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--highlight);
+    border-right: 1px solid rgba(255,255,255,0.18);
+    padding-right: 16px;
+  }
+  .tr-from {
+    font-size: 14px;
+    font-weight: 700;
+    color: rgba(255,255,255,0.55);
+    text-decoration: line-through;
+    text-decoration-color: rgba(255,255,255,0.35);
+  }
+  .tr-arrow {
+    color: var(--highlight);
+    font-size: 18px;
+    font-weight: 900;
+    text-align: center;
+  }
+  .tr-to {
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--highlight);
+    letter-spacing: -0.005em;
+  }
+
+  /* ---------- Footer ---------- */
+  .foot {
+    background: var(--ink);
+    color: #fff;
+    border-radius: 16px;
+    padding: 16px 28px;
+    text-align: center;
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: -0.005em;
+  }
+  .foot .hl {
+    background: var(--highlight);
+    color: var(--ink);
+    padding: 2px 9px;
+    border-radius: 5px;
+    font-weight: 800;
+  }
+
+  @media (max-width: 1100px) {
+    .frame { aspect-ratio: auto; padding: 24px 20px; }
+    h1 { font-size: 38px; }
+    .body { grid-template-columns: 1fr; }
+    .translate { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+  <div class="stage">
+    <div class="frame">
+
+      <!-- Header -->
+      <div class="head">
+        <div class="eyebrow">Copywriting · still part of the 10%</div>
+        <h1>Sell <span class="mark">benefits</span>. Not features.</h1>
+        <div class="subhead">Nobody buys "Claude Code + n8n + the right CRM." They buy <strong>their evenings back, peace of mind, and the freedom to stop chasing leads</strong>. Translate every feature into the outcome it produces.</div>
+      </div>
+
+      <div class="body">
+
+        <!-- LEFT: features (don't sell) -->
+        <div class="col bad">
+          <div class="col-head">
+            <div class="col-title">Features</div>
+            <div class="col-tag">Don't sell</div>
+          </div>
+          <div class="col-h">What you built.</div>
+          <div class="col-sub">The mechanics. Visitors don't care.</div>
+
+          <div class="item-list">
+            <div class="item"><div class="icon">✕</div><span>"Best tools in the industry"</span></div>
+            <div class="item"><div class="icon">✕</div><span>"Built with Claude Code"</span></div>
+            <div class="item"><div class="icon">✕</div><span>"Powered by n8n automations"</span></div>
+            <div class="item"><div class="icon">✕</div><span>"Integrated with the right CRM"</span></div>
+            <div class="item"><div class="icon">✕</div><span>"24/7 monitoring &amp; AI agents"</span></div>
+            <div class="item"><div class="icon">✕</div><span>"Custom-built workflow engine"</span></div>
+          </div>
+        </div>
+
+        <!-- RIGHT: benefits (do sell) -->
+        <div class="col good">
+          <div class="col-head">
+            <div class="col-title">Benefits</div>
+            <div class="col-tag">Do sell</div>
+          </div>
+          <div class="col-h">What changes for them.</div>
+          <div class="col-sub">The outcome. The reason they wake up tomorrow happier.</div>
+
+          <div class="item-list">
+            <div class="item"><div class="icon">✓</div><span>Save 10+ hours a week</span></div>
+            <div class="item"><div class="icon">✓</div><span>Make more money, with less effort</span></div>
+            <div class="item"><div class="icon">✓</div><span>Stop working weekends</span></div>
+            <div class="item"><div class="icon">✓</div><span>Sleep without checking your phone</span></div>
+            <div class="item"><div class="icon">✓</div><span>Look like the leader in your space</span></div>
+            <div class="item"><div class="icon">✓</div><span>Take a real holiday — guilt-free</span></div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Translation table -->
+      <div class="translate">
+        <div class="tr-label">Translate it</div>
+        <div class="tr-from">"AI-powered lead scoring"</div>
+        <div class="tr-arrow">→</div>
+        <div class="tr-to">Stop wasting time on tire-kickers. Talk only to buyers.</div>
+      </div>
+
+      <!-- Footer -->
+      <div class="foot">
+        Features tell. <span class="hl">Benefits sell.</span> Every feature on the page should answer "so what?"
+      </div>
+
+    </div>
+  </div>
+</body>
+</html>

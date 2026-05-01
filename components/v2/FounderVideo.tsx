@@ -33,57 +33,8 @@ export default function FounderVideo() {
           <button
             type="button"
             aria-label="Play 45-second founder intro"
-            className="group relative block aspect-video w-full overflow-hidden rounded-2xl bg-[#0f4c25] shadow-2xl ring-1 ring-black/10 transition-transform hover:scale-[1.005]"
+            className="group relative block aspect-video w-full overflow-hidden rounded-2xl bg-[#e5e7eb] shadow-2xl ring-1 ring-black/10 transition-transform hover:scale-[1.005]"
           >
-            {/* Founder portrait */}
-            <svg
-              viewBox="0 0 360 200"
-              preserveAspectRatio="xMidYMid slice"
-              className="absolute inset-0 h-full w-full"
-              aria-hidden
-            >
-              <defs>
-                <radialGradient id="founder-bg" cx="50%" cy="40%" r="65%">
-                  <stop offset="0%" stopColor="#dcfce7" />
-                  <stop offset="55%" stopColor="#1e8a3e" />
-                  <stop offset="100%" stopColor="#0f4c25" />
-                </radialGradient>
-              </defs>
-              <rect width="360" height="200" fill="url(#founder-bg)" />
-              {/* Body / shoulders */}
-              <path d="M 90 200 Q 100 130 180 130 Q 260 130 270 200 Z" fill="#1a4d2e" />
-              {/* Collar (light shirt over dark jacket) */}
-              <path d="M 145 145 L 180 162 L 215 145 L 215 200 L 145 200 Z" fill="#fafdfb" opacity="0.96" />
-              {/* Neck */}
-              <rect x="167" y="100" width="26" height="40" rx="9" fill="#f7d7b3" />
-              {/* Head */}
-              <ellipse cx="180" cy="78" rx="42" ry="50" fill="#f7d7b3" />
-              {/* Hair */}
-              <path
-                d="M 142 60 Q 150 22 180 22 Q 212 22 218 62 Q 218 44 200 36 Q 180 28 160 36 Q 142 44 142 60 Z"
-                fill="#3b2415"
-              />
-              {/* Ears */}
-              <ellipse cx="138" cy="80" rx="6" ry="10" fill="#f7d7b3" />
-              <ellipse cx="222" cy="80" rx="6" ry="10" fill="#f7d7b3" />
-              {/* Eyes */}
-              <ellipse cx="162" cy="78" rx="3.5" ry="2.5" fill="#1f1108" />
-              <ellipse cx="198" cy="78" rx="3.5" ry="2.5" fill="#1f1108" />
-              {/* Eyebrows */}
-              <path d="M 154 66 Q 162 63 170 66" stroke="#3b2415" strokeWidth="2.5" fill="none" strokeLinecap="round" />
-              <path d="M 190 66 Q 198 63 206 66" stroke="#3b2415" strokeWidth="2.5" fill="none" strokeLinecap="round" />
-              {/* Cheeks */}
-              <ellipse cx="148" cy="96" rx="7" ry="4" fill="#f4a079" opacity="0.5" />
-              <ellipse cx="212" cy="96" rx="7" ry="4" fill="#f4a079" opacity="0.5" />
-              {/* Nose */}
-              <path d="M 180 80 Q 178 92 175 96 Q 178 100 184 98" stroke="#d8a079" strokeWidth="1.7" fill="none" strokeLinecap="round" />
-              {/* Smile */}
-              <path d="M 162 110 Q 180 122 198 110" stroke="#1f1108" strokeWidth="2.5" fill="none" strokeLinecap="round" />
-              <path d="M 167 112 Q 180 119 193 112 L 193 115 Q 180 121 167 115 Z" fill="#fff" />
-            </svg>
-
-            {/* Subtle gradient over the photo for legibility */}
-            <div className="absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-transparent" />
 
             {/* Play button */}
             <div className="absolute inset-0 flex items-center justify-center">

@@ -326,6 +326,54 @@
     color: var(--muted);
   }
 
+  /* ---------- Nuance strip ---------- */
+  .nuance {
+    background: var(--ink);
+    color: #fff;
+    border-radius: 14px;
+    padding: 12px 22px;
+    display: grid;
+    grid-template-columns: auto 1fr 1fr 1fr;
+    gap: 16px;
+    align-items: center;
+  }
+  .nuance-eyebrow {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--highlight);
+    border-right: 1px solid rgba(255,255,255,0.18);
+    padding-right: 14px;
+    line-height: 1.2;
+  }
+  .nuance-eyebrow .small {
+    display: block;
+    color: rgba(255,255,255,0.55);
+    font-size: 9px;
+    font-weight: 700;
+    margin-top: 2px;
+    letter-spacing: 0.06em;
+  }
+  .ncell {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    font-size: 12.5px;
+    color: rgba(255,255,255,0.92);
+    font-weight: 600;
+    line-height: 1.3;
+  }
+  .ncell .n {
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--highlight);
+    letter-spacing: -0.03em;
+    line-height: 1;
+    flex-shrink: 0;
+  }
+  .ncell b { color: #fff; font-weight: 800; }
+
   /* ---------- Footer ---------- */
   .foot {
     background: var(--ink);
@@ -436,9 +484,20 @@
 
       </div>
 
+      <!-- Nuance strip — design DOES matter, just not on its own -->
+      <div class="nuance">
+        <div class="nuance-eyebrow">
+          The nuance
+          <span class="small">design still matters · just not alone</span>
+        </div>
+        <div class="ncell"><span class="n">94%</span><span>of <b>first impression</b> is design — formed in <b>50 ms</b>.</span></div>
+        <div class="ncell"><span class="n">+20–40%</span><span>CR lift from the <b>Aesthetic-Usability Effect</b>.</span></div>
+        <div class="ncell"><span class="n">−7%</span><span>CR per <b>1-second delay</b>. Beautiful + slow = dead.</span></div>
+      </div>
+
       <!-- Footer -->
       <div class="foot">
-        Pretty doesn't sell. <span class="hl">Good-enough-to-trust does.</span> Some of the best-converting sites are ugly.
+        Pretty <i>alone</i> doesn't sell. <span class="hl">Pretty + trustworthy + fast does.</span> Once you cross the trust line, polish only helps.
       </div>
 
     </div>

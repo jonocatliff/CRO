@@ -396,6 +396,111 @@
   }
   .why p b { color: var(--highlight); font-weight: 800; }
 
+  /* ---------- Unified message chain ---------- */
+  .chain {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex: 1;
+    min-height: 0;
+  }
+  .chain-step {
+    background: #fff;
+    border: 1.5px solid var(--good-soft);
+    border-radius: 10px;
+    padding: 10px 14px;
+    display: grid;
+    grid-template-columns: 28px 1fr;
+    gap: 12px;
+    align-items: center;
+    position: relative;
+  }
+  .chain-step::after {
+    content: "↓";
+    position: absolute;
+    left: 14px;
+    bottom: -14px;
+    color: var(--good);
+    font-weight: 900;
+    font-size: 16px;
+    z-index: 2;
+  }
+  .chain-step:last-child::after { display: none; }
+  .chain-icon {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    background: var(--good);
+    color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px;
+    font-weight: 900;
+    flex-shrink: 0;
+  }
+  .chain-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .chain-channel {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--good);
+  }
+  .chain-msg {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink);
+    letter-spacing: -0.005em;
+    line-height: 1.3;
+  }
+  .chain-msg b {
+    background: var(--highlight);
+    padding: 0 4px;
+    border-radius: 3px;
+  }
+
+  /* Google SERP-styled first step */
+  .chain-step.serp {
+    align-items: start;
+    padding: 12px 14px;
+  }
+  .chain-step.serp .chain-icon {
+    background: conic-gradient(from 0deg, #4285f4 0 90deg, #ea4335 90deg 180deg, #fbbc05 180deg 270deg, #34a853 270deg);
+    color: transparent;
+    margin-top: 2px;
+  }
+  .serp-url {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 10.5px;
+    color: #5f6368;
+    font-weight: 700;
+    letter-spacing: -0.005em;
+  }
+  .serp-title {
+    font-size: 14px;
+    font-weight: 800;
+    color: #1a0dab;
+    letter-spacing: -0.01em;
+    margin-top: 2px;
+    line-height: 1.25;
+  }
+  .serp-desc {
+    font-size: 11.5px;
+    color: #4d5156;
+    line-height: 1.4;
+    margin-top: 3px;
+    font-weight: 500;
+  }
+  .serp-desc b {
+    color: var(--ink);
+    font-weight: 700;
+    background: var(--highlight);
+    padding: 0 3px;
+    border-radius: 2px;
+  }
+
   /* ---------- Footer ---------- */
   .foot {
     background: var(--ink);
@@ -429,9 +534,9 @@
 
       <!-- Header -->
       <div class="head">
-        <div class="eyebrow">Traffic-source specificity</div>
+        <div class="eyebrow">One unified experience per intent</div>
         <h1>One home page. <span class="mark">Many landing pages.</span></h1>
-        <div class="subhead">People search <strong>"[service] [city]"</strong>. Build a page for every combination — even when the service itself is online, the keyword still wins.</div>
+        <div class="subhead">People search <strong>"[service] [city]"</strong>. The ad → landing page → follow-up email → sales call must all <strong>say the same thing</strong>. Different intent = different LP = different unified message chain.</div>
       </div>
 
       <div class="body">
@@ -493,61 +598,54 @@
           </div>
         </div>
 
-        <!-- RIGHT: Search examples + why -->
+        <!-- RIGHT: unified message chain -->
         <div class="search-stack">
-
-          <div class="search-card match">
-            <div class="search-bar">
-              <span class="gicon"></span>
-              <span class="query">tree trimming <b>toronto</b></span>
-              <span class="cursor"></span>
-            </div>
-            <div class="search-result">
-              <div>
-                <div class="sr-url">yourcompany.com › tree-trimming-toronto</div>
-                <div class="sr-title">Tree Trimming in Toronto · Same-day quotes</div>
-                <div class="sr-snip">Licensed arborists. <b>Toronto</b>-based crews, on-site within 24 hrs.</div>
-              </div>
-              <div class="sr-tag">Exact match</div>
-            </div>
+          <div class="panel-head" style="margin-bottom: 4px;">
+            <div class="panel-title" style="color: var(--good);">Same message · every touchpoint</div>
+            <div class="panel-tag" style="background: var(--good); color: #fff;">Tree trimming · Toronto</div>
           </div>
 
-          <div class="search-card match">
-            <div class="search-bar">
-              <span class="gicon"></span>
-              <span class="query">lawn mowing <b>toronto</b></span>
-              <span class="cursor"></span>
-            </div>
-            <div class="search-result">
-              <div>
-                <div class="sr-url">yourcompany.com › lawn-mowing-toronto</div>
-                <div class="sr-title">Lawn Mowing — Toronto · Weekly &amp; one-off</div>
-                <div class="sr-snip"><b>Toronto</b> lawns. Same crew every visit. From $45.</div>
+          <div class="chain">
+            <!-- Step 1: Google SERP card -->
+            <div class="chain-step serp">
+              <div class="chain-icon"></div>
+              <div class="chain-meta">
+                <span class="chain-channel">Google · meta title + desc</span>
+                <span class="serp-url">yourcompany.com › tree-trimming-toronto</span>
+                <span class="serp-title">Tree Trimming in Toronto · Same-day quotes</span>
+                <span class="serp-desc">Licensed arborists. <b>Toronto</b>-based crews, on-site within 24 hrs. Free quote.</span>
               </div>
-              <div class="sr-tag">Exact match</div>
             </div>
-          </div>
 
-          <div class="search-card match">
-            <div class="search-bar">
-              <span class="gicon"></span>
-              <span class="query">ai cold email agency</span>
-              <span class="cursor"></span>
-            </div>
-            <div class="search-result">
-              <div>
-                <div class="sr-url">yourcompany.com › ai-cold-email</div>
-                <div class="sr-title">AI Cold Email · 20 leads/mo or money back</div>
-                <div class="sr-snip">Online services skip the city — <b>just service intent.</b></div>
+            <div class="chain-step">
+              <div class="chain-icon">→</div>
+              <div class="chain-meta">
+                <span class="chain-channel">Landing page hero</span>
+                <span class="chain-msg"><b>Tree Trimming · Toronto</b> — licensed arborists, 24-hr quote.</span>
               </div>
-              <div class="sr-tag">Online OK</div>
+            </div>
+
+            <div class="chain-step">
+              <div class="chain-icon">✉</div>
+              <div class="chain-meta">
+                <span class="chain-channel">Email + SMS confirmation</span>
+                <span class="chain-msg">"Thanks — your <b>Toronto tree-trimming quote</b> is booked."</span>
+              </div>
+            </div>
+
+            <div class="chain-step">
+              <div class="chain-icon">📞</div>
+              <div class="chain-meta">
+                <span class="chain-channel">Sales-call opener</span>
+                <span class="chain-msg">"Hi, I'm calling about the <b>tree trimming in Toronto</b>…"</span>
+              </div>
             </div>
           </div>
 
           <!-- Why -->
           <div class="why">
             <div class="why-h">Why it wins</div>
-            <p>Google ranks <b>specificity over breadth</b>. A page titled exactly "tree trimming Toronto" beats a generic services page <b>every time</b> — and so does the matching ad.</p>
+            <p>The buyer searched for one specific thing. Every channel needs to <b>echo it back</b>. A different message between channels = lost trust + lost sale.</p>
           </div>
 
         </div>
@@ -556,7 +654,7 @@
 
       <!-- Footer -->
       <div class="foot">
-        Build the matrix. <span class="hl">One page per [service] [city]</span> — that's how SEO and ads compound.
+        One LP per intent. <span class="hl">Same message: ad → page → email → call.</span> That's the unified experience that closes.
       </div>
 
     </div>

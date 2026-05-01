@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Split testing — random router · CR per variant</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #fdf6ec;
+    --card: #ffffff;
+    --ink: #0a0a0a;
+    --ink-2: #1f2937;
+    --muted: #6b7280;
+    --line: #e9e1d3;
+    --paper: #fafaf6;
+
+    --good: #16a34a;
+    --good-bg: #dcfce7;
+    --good-soft: #86efac;
+
+    --warn: #f59e0b;
+    --warn-bg: #fef3c7;
+
+    --bad: #dc2626;
+    --bad-bg: #fee2e2;
+
+    --accent: #7c3aed;
+    --accent-bg: #f3e8ff;
+
+    --highlight: #fde68a;
+  }
+
+  html, body {
+    height: 100%;
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  .stage {
+    width: 100vw;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 3vh 3vw;
+  }
+
+  .frame {
+    width: 100%;
+    max-width: 1760px;
+    aspect-ratio: 16 / 9;
+    padding: 38px 56px 30px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  /* ---------- Header ---------- */
+  .head { text-align: center; }
+  .eyebrow {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+  h1 {
+    font-size: 56px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1;
+  }
+  h1 .mark {
+    background: linear-gradient(180deg, transparent 60%, var(--highlight) 60%);
+    padding: 0 12px;
+  }
+  .subhead {
+    margin-top: 12px;
+    font-size: 18px;
+    color: var(--ink-2);
+    font-weight: 500;
+    max-width: 92ch;
+    margin-left: auto;
+    margin-right: auto;
+    line-height: 1.4;
+  }
+  .subhead strong { font-weight: 700; color: var(--ink); }
+
+  /* ---------- Body ---------- */
+  .body {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1.5fr 1fr;
+    gap: 22px;
+    min-height: 0;
+  }
+
+  /* ---------- Router diagram ---------- */
+  .router-card {
+    background: var(--card);
+    border: 2px solid var(--good);
+    border-radius: 18px;
+    padding: 18px 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-height: 0;
+    box-shadow: 0 30px 70px -32px rgba(22,163,74,0.4);
+    position: relative;
+  }
+  .panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 6px;
+  }
+  .panel-title {
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--good);
+  }
+  .panel-tag {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--good);
+    color: #fff;
+  }
+
+  .router-stage {
+    flex: 1;
+    display: grid;
+    grid-template-rows: auto auto 1fr;
+    gap: 4px;
+    min-height: 0;
+    position: relative;
+  }
+
+  /* Top: visitor */
+  .visitor-row {
+    display: flex;
+    justify-content: center;
+    padding: 4px 0;
+  }
+  .visitor {
+    background: var(--ink);
+    color: #fff;
+    border-radius: 999px;
+    padding: 8px 18px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+  }
+  .visitor .dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--good);
+    box-shadow: 0 0 0 4px rgba(22,163,74,0.3);
+    animation: pulse 1.6s ease-in-out infinite;
+  }
+  @keyframes pulse { 50% { opacity: 0.5; } }
+  .visitor .url {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12px;
+    color: var(--highlight);
+  }
+
+  /* Router box */
+  .router-row {
+    display: flex;
+    justify-content: center;
+    padding: 8px 0;
+  }
+  .router-box {
+    background: linear-gradient(180deg, var(--accent-bg), #fff 65%);
+    border: 2px solid var(--accent);
+    border-radius: 12px;
+    padding: 10px 22px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    box-shadow: 0 8px 18px -8px rgba(124,58,237,0.4);
+  }
+  .router-icon {
+    width: 32px; height: 32px;
+    border-radius: 8px;
+    background: var(--accent);
+    color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 900;
+    font-size: 14px;
+  }
+  .router-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+  .router-name {
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--accent);
+    letter-spacing: -0.01em;
+  }
+  .router-sub {
+    font-size: 11px;
+    color: var(--ink-2);
+    font-weight: 600;
+    letter-spacing: -0.005em;
+  }
+  .router-sub b { color: var(--accent); font-weight: 800; }
+
+  /* SVG fan-out lines container */
+  .fan-svg {
+    position: absolute;
+    left: 0; right: 0;
+    top: 86px;
+    height: 70px;
+    pointer-events: none;
+    z-index: 1;
+  }
+  .fan-svg svg { width: 100%; height: 100%; display: block; }
+
+  /* Variants row — 3 LPs */
+  .variants {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 12px;
+    align-items: stretch;
+    padding-top: 6px;
+    z-index: 2;
+  }
+  .variant {
+    background: var(--paper);
+    border: 1.5px solid var(--line);
+    border-radius: 10px;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    position: relative;
+  }
+  .variant.a { border-color: #94a3b8; }
+  .variant.b { border-color: var(--warn); background: linear-gradient(180deg, var(--warn-bg), #fff 70%); }
+  .variant.c { border-color: var(--good); background: linear-gradient(180deg, var(--good-bg), #fff 70%); }
+
+  .var-tag {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    border-radius: 4px;
+    color: #fff;
+    align-self: flex-start;
+  }
+  .variant.a .var-tag { background: #94a3b8; }
+  .variant.b .var-tag { background: var(--warn); }
+  .variant.c .var-tag { background: var(--good); }
+
+  .var-share {
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--ink);
+    letter-spacing: -0.01em;
+  }
+  .var-share b {
+    background: var(--ink);
+    color: var(--highlight);
+    padding: 1px 6px;
+    border-radius: 3px;
+    font-weight: 800;
+  }
+
+  .lp-mock {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 6px 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    flex: 1;
+    min-height: 0;
+  }
+  .lp-mock .h {
+    height: 6px; width: 60%;
+    background: var(--ink); border-radius: 2px;
+  }
+  .lp-mock .l {
+    height: 3px;
+    background: var(--ink-2); opacity: 0.4; border-radius: 1px;
+  }
+  .lp-mock .l.l1 { width: 92%; }
+  .lp-mock .l.l2 { width: 70%; }
+  .lp-mock .form {
+    margin-top: auto;
+    height: 9px;
+    background: var(--good);
+    border-radius: 3px;
+    width: 50%;
+  }
+
+  .var-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 4px;
+    margin-top: 2px;
+  }
+  .var-stat {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    padding: 4px 6px;
+    text-align: center;
+  }
+  .var-stat .vn {
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    line-height: 1;
+  }
+  .var-stat .vl {
+    font-size: 8.5px;
+    font-weight: 700;
+    color: var(--muted);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    margin-top: 2px;
+  }
+  .variant.c .var-stat:last-child .vn { color: var(--good); }
+  .variant.c .var-stat:last-child .vl { color: var(--good); }
+
+  /* ---------- Right: CR formula ---------- */
+  .formula-card {
+    background: var(--card);
+    border: 2px solid var(--line);
+    border-radius: 18px;
+    padding: 18px 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-height: 0;
+  }
+
+  .formula-eyebrow {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .formula-h {
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    line-height: 1.15;
+  }
+  .formula-h em {
+    font-style: normal;
+    background: var(--highlight);
+    padding: 0 6px;
+  }
+
+  .equation {
+    background: var(--ink);
+    color: #fff;
+    border-radius: 12px;
+    padding: 18px 22px;
+    text-align: center;
+  }
+  .eq-row {
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--highlight);
+  }
+  .eq-frac {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 0 10px;
+  }
+  .eq-frac .num {
+    font-size: 14px;
+    color: #fff;
+    border-bottom: 2px solid rgba(255,255,255,0.4);
+    padding: 0 8px 4px;
+  }
+  .eq-frac .den {
+    font-size: 14px;
+    color: rgba(255,255,255,0.85);
+    padding-top: 4px;
+  }
+  .eq-equals { color: rgba(255,255,255,0.6); font-size: 22px; }
+  .eq-result { color: var(--highlight); font-size: 22px; }
+
+  /* Real numbers table */
+  .nums-table {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 10px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .nums-h {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  .nums-row {
+    display: grid;
+    grid-template-columns: 30px 1fr 1fr 1fr;
+    gap: 8px;
+    align-items: center;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink);
+    padding: 4px 0;
+    border-bottom: 1px dashed var(--line);
+  }
+  .nums-row:last-child { border-bottom: 0; }
+  .nums-row.head {
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding-bottom: 2px;
+  }
+  .nums-row .var-cell {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-weight: 800;
+    text-align: center;
+    border-radius: 4px;
+    padding: 2px 4px;
+    color: #fff;
+  }
+  .nums-row.a .var-cell { background: #94a3b8; }
+  .nums-row.b .var-cell { background: var(--warn); }
+  .nums-row.c .var-cell { background: var(--good); }
+  .nums-row .cr {
+    font-weight: 800;
+  }
+  .nums-row.c .cr { color: var(--good); font-size: 14px; }
+
+  /* ---------- Footer ---------- */
+  .foot {
+    background: var(--ink);
+    color: #fff;
+    border-radius: 16px;
+    padding: 16px 28px;
+    text-align: center;
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: -0.005em;
+  }
+  .foot .hl {
+    background: var(--highlight);
+    color: var(--ink);
+    padding: 2px 9px;
+    border-radius: 5px;
+    font-weight: 800;
+  }
+
+  @media (max-width: 1100px) {
+    .frame { aspect-ratio: auto; padding: 24px 20px; }
+    h1 { font-size: 36px; }
+    .body { grid-template-columns: 1fr; }
+    .variants { grid-template-columns: 1fr; }
+    .fan-svg { display: none; }
+  }
+</style>
+</head>
+<body>
+  <div class="stage">
+    <div class="frame">
+
+      <!-- Header -->
+      <div class="head">
+        <div class="eyebrow">Split testing · how the router works</div>
+        <h1>One visitor in. <span class="mark">One of three pages out.</span></h1>
+        <div class="subhead">Every visitor lands on the same URL. The router rolls a die — <strong>33% chance each variant</strong>. Track form submissions ÷ views per variant. The variant with the highest CR wins.</div>
+      </div>
+
+      <div class="body">
+
+        <!-- LEFT: Router diagram -->
+        <div class="router-card">
+          <div class="panel-head">
+            <div class="panel-title">Router · 1 in → 3 out</div>
+            <div class="panel-tag">33 / 33 / 33</div>
+          </div>
+
+          <div class="router-stage">
+
+            <!-- Visitor -->
+            <div class="visitor-row">
+              <div class="visitor">
+                <span class="dot"></span>
+                <span>Web visitor</span>
+                <span class="url">/landscaping-toronto</span>
+              </div>
+            </div>
+
+            <!-- Router -->
+            <div class="router-row">
+              <div class="router-box">
+                <div class="router-icon">⚙</div>
+                <div class="router-meta">
+                  <span class="router-name">Random router</span>
+                  <span class="router-sub"><b>33%</b> A · <b>33%</b> B · <b>33%</b> C</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Fan-out lines -->
+            <div class="fan-svg" aria-hidden="true">
+              <svg viewBox="0 0 600 70" preserveAspectRatio="none">
+                <path d="M 300 0 Q 300 35 100 70" stroke="#94a3b8" stroke-width="2" fill="none" stroke-dasharray="4,4"/>
+                <path d="M 300 0 L 300 70" stroke="#f59e0b" stroke-width="2" fill="none" stroke-dasharray="4,4"/>
+                <path d="M 300 0 Q 300 35 500 70" stroke="#16a34a" stroke-width="2" fill="none" stroke-dasharray="4,4"/>
+              </svg>
+            </div>
+
+            <!-- 3 variants -->
+            <div class="variants">
+
+              <div class="variant a">
+                <span class="var-tag">A · Control</span>
+                <div class="var-share">share <b>33%</b></div>
+                <div class="lp-mock">
+                  <div class="h"></div>
+                  <div class="l l1"></div>
+                  <div class="l l2"></div>
+                  <div class="form"></div>
+                </div>
+                <div class="var-stats">
+                  <div class="var-stat"><div class="vn">312</div><div class="vl">Views</div></div>
+                  <div class="var-stat"><div class="vn">22</div><div class="vl">Forms</div></div>
+                  <div class="var-stat"><div class="vn cr">7.1%</div><div class="vl">CR</div></div>
+                </div>
+              </div>
+
+              <div class="variant b">
+                <span class="var-tag">B · Test 1</span>
+                <div class="var-share">share <b>33%</b></div>
+                <div class="lp-mock">
+                  <div class="h"></div>
+                  <div class="l l1"></div>
+                  <div class="l l2"></div>
+                  <div class="form"></div>
+                </div>
+                <div class="var-stats">
+                  <div class="var-stat"><div class="vn">308</div><div class="vl">Views</div></div>
+                  <div class="var-stat"><div class="vn">35</div><div class="vl">Forms</div></div>
+                  <div class="var-stat"><div class="vn cr">11.4%</div><div class="vl">CR</div></div>
+                </div>
+              </div>
+
+              <div class="variant c">
+                <span class="var-tag">C · Test 2</span>
+                <div class="var-share">share <b>33%</b></div>
+                <div class="lp-mock">
+                  <div class="h"></div>
+                  <div class="l l1"></div>
+                  <div class="l l2"></div>
+                  <div class="form"></div>
+                </div>
+                <div class="var-stats">
+                  <div class="var-stat"><div class="vn">301</div><div class="vl">Views</div></div>
+                  <div class="var-stat"><div class="vn">59</div><div class="vl">Forms</div></div>
+                  <div class="var-stat"><div class="vn cr">19.6%</div><div class="vl">CR</div></div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT: CR formula -->
+        <div class="formula-card">
+          <div class="formula-eyebrow">How CR is computed</div>
+          <div class="formula-h">CR per variant = <em>forms ÷ views</em></div>
+
+          <div class="equation">
+            <div class="eq-row">
+              <div class="eq-frac">
+                <span class="num">forms_C</span>
+                <span class="den">views_C</span>
+              </div>
+              <span class="eq-equals">=</span>
+              <div class="eq-frac">
+                <span class="num">59</span>
+                <span class="den">301</span>
+              </div>
+              <span class="eq-equals">=</span>
+              <span class="eq-result">19.6%</span>
+            </div>
+          </div>
+
+          <div class="nums-table">
+            <div class="nums-h">14-day results</div>
+            <div class="nums-row head">
+              <span></span>
+              <span>Views</span>
+              <span>Forms</span>
+              <span>CR</span>
+            </div>
+            <div class="nums-row a">
+              <span class="var-cell">A</span>
+              <span>312</span>
+              <span>22</span>
+              <span class="cr">7.1%</span>
+            </div>
+            <div class="nums-row b">
+              <span class="var-cell">B</span>
+              <span>308</span>
+              <span>35</span>
+              <span class="cr">11.4%</span>
+            </div>
+            <div class="nums-row c">
+              <span class="var-cell">C</span>
+              <span>301</span>
+              <span>59</span>
+              <span class="cr">19.6%</span>
+            </div>
+          </div>
+
+          <div class="formula-h" style="font-size: 13px; color: var(--good); margin-top: auto;">
+            ★ Variant <b>C wins</b> at <b>+176%</b> over control. Ship C, retire A &amp; B.
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Footer -->
+      <div class="foot">
+        Same URL. <span class="hl">Random 33/33/33 split</span>. Track <span class="hl">forms ÷ views</span> per variant. Highest CR ships.
+      </div>
+
+    </div>
+  </div>
+</body>
+</html>

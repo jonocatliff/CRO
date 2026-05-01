@@ -211,52 +211,51 @@
     font-weight: 900;
   }
 
-  /* "Paired with video" — small video chip beside testimonial */
-  .panel.paired .quote {
-    grid-template-columns: 32px 1fr 60px;
+  /* Halo callout — "page also has video testimonials" */
+  .video-halo {
+    margin-bottom: 10px;
+    padding: 10px 14px;
+    background: var(--good-bg);
+    border: 1.5px solid var(--good);
+    border-radius: 10px;
+    display: grid;
+    grid-template-columns: 56px 1fr;
+    gap: 12px;
+    align-items: center;
   }
-  .quote .vid {
-    width: 60px;
-    aspect-ratio: 1 / 1;
-    border-radius: 6px;
-    background: #1f1230;
-    position: relative;
-    overflow: hidden;
-    align-self: center;
+  .halo-thumbs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(3, 1fr);
+    gap: 2px;
+    width: 56px;
+    height: 56px;
   }
-  .quote .vid::after {
-    content: "";
-    position: absolute;
-    top: 50%; left: 50%;
-    transform: translate(-50%, -50%);
-    width: 22px; height: 22px;
-    border-radius: 50%;
-    background: rgba(255,255,255,0.95);
-  }
-  .quote .vid::before {
-    content: "";
-    position: absolute;
-    top: 50%; left: 50%;
-    transform: translate(-40%, -50%);
-    width: 0; height: 0;
-    border-left: 6px solid var(--ink);
-    border-top: 4px solid transparent;
-    border-bottom: 4px solid transparent;
-    z-index: 2;
-  }
-  .quote .vid svg { width: 100%; height: 100%; }
-  .quote .vid .dur {
-    position: absolute;
-    bottom: 3px;
-    right: 3px;
-    background: rgba(0,0,0,0.7);
-    color: #fff;
-    font-size: 7px;
-    font-weight: 800;
-    padding: 1px 3px;
+  .halo-thumbs span {
+    background: linear-gradient(135deg, #86efac, #1e8a3e);
     border-radius: 2px;
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    z-index: 3;
+    position: relative;
+  }
+  .halo-thumbs span::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: rgba(255,255,255,0.6);
+    clip-path: polygon(35% 30%, 35% 70%, 70% 50%);
+  }
+  .halo-text {
+    font-size: 12.5px;
+    color: var(--ink);
+    line-height: 1.35;
+    font-weight: 600;
+  }
+  .halo-text b { color: var(--good); font-weight: 800; }
+  .halo-text .small {
+    display: block;
+    font-size: 11px;
+    color: var(--muted);
+    font-weight: 600;
+    margin-top: 2px;
   }
 
   .nine-tag {
@@ -344,7 +343,7 @@
       <div class="head">
         <div class="eyebrow">Social proof · Element 2 of 6</div>
         <h1>Written testimonials. <span class="mark">Useless alone.</span></h1>
-        <div class="subhead">On their own, most visitors assume you wrote them. <strong>Pair them with video</strong> and they suddenly look real.</div>
+        <div class="subhead">On their own, most visitors assume you wrote them. Add a <strong>video-testimonials section elsewhere on the page</strong> and the written quotes ride the trust halo — they suddenly read as real.</div>
       </div>
 
       <div class="body">
@@ -402,14 +401,24 @@
           </div>
         </div>
 
-        <!-- RIGHT: paired with video -->
+        <!-- RIGHT: alongside video testimonials -->
         <div class="panel paired">
           <div class="panel-head">
-            <div class="panel-title">Paired with video</div>
-            <div class="panel-tag">Now it's real</div>
+            <div class="panel-title">Alongside video testimonials</div>
+            <div class="panel-tag">Trust halo</div>
           </div>
 
-          <div class="nine-tag"><b>9</b>min</div>
+          <div class="video-halo">
+            <div class="halo-thumbs">
+              <span></span><span></span><span></span>
+              <span></span><span></span><span></span>
+              <span></span><span></span><span></span>
+            </div>
+            <div class="halo-text">
+              The page <b>also has 9 video testimonials</b> in another section.
+              <span class="small">Different people. Doesn't have to be the same as the writers.</span>
+            </div>
+          </div>
 
           <div class="stack">
             <div class="quote">
@@ -417,14 +426,7 @@
               <div class="body">
                 <div class="stars">★★★★★</div>
                 <div class="text">"Tank started leaking at midnight. They were here in <b>52 minutes</b>. Quoted upfront, no surprises."</div>
-                <div class="author">— Sarah C., Bondi</div>
-              </div>
-              <div class="vid">
-                <svg viewBox="0 0 60 60"><rect width="60" height="60" fill="#fbcfe8"/>
-                  <ellipse cx="30" cy="24" rx="12" ry="14" fill="#f4c8a4"/>
-                  <path d="M 18 22 Q 20 8 30 7 Q 40 8 42 22" fill="#5d3a1f"/>
-                </svg>
-                <span class="dur">0:32</span>
+                <div class="author">— Sarah C., Etobicoke</div>
               </div>
             </div>
 
@@ -432,15 +434,8 @@
               <div class="avatar"></div>
               <div class="body">
                 <div class="stars">★★★★★</div>
-                <div class="text">"Three plumbers had quoted $1,800. These guys did it for <b>$680</b>. Fixed in 90 min."</div>
-                <div class="author">— Mike T., Marrickville</div>
-              </div>
-              <div class="vid">
-                <svg viewBox="0 0 60 60"><rect width="60" height="60" fill="#dbeafe"/>
-                  <ellipse cx="30" cy="24" rx="12" ry="14" fill="#fcd5b3"/>
-                  <path d="M 18 22 Q 20 8 30 7 Q 40 8 42 22" fill="#1f1108"/>
-                </svg>
-                <span class="dur">0:28</span>
+                <div class="text">"Three landscapers had quoted $1,800. These guys did it for <b>$680</b>. Done in 90 min."</div>
+                <div class="author">— Mike T., Scarborough</div>
               </div>
             </div>
 
@@ -448,15 +443,8 @@
               <div class="avatar"></div>
               <div class="body">
                 <div class="stars">★★★★★</div>
-                <div class="text">"Booked 8pm. Truck pulled up <b>by 9</b>. Plumber explained every step. Paid the quoted price."</div>
-                <div class="author">— Aisha K., Ashfield</div>
-              </div>
-              <div class="vid">
-                <svg viewBox="0 0 60 60"><rect width="60" height="60" fill="#fef3c7"/>
-                  <ellipse cx="30" cy="24" rx="12" ry="14" fill="#e8bd97"/>
-                  <path d="M 18 22 Q 20 8 30 7 Q 40 8 42 22" fill="#3a1f0f"/>
-                </svg>
-                <span class="dur">0:45</span>
+                <div class="text">"Booked 8pm. Truck pulled up <b>by 9</b>. Crew explained every step. Paid the quoted price."</div>
+                <div class="author">— Aisha K., Mississauga</div>
               </div>
             </div>
 
@@ -464,31 +452,8 @@
               <div class="avatar"></div>
               <div class="body">
                 <div class="stars">★★★★★</div>
-                <div class="text">"Four jobs in 18 months. <b>Same plumber every time</b>. Knows our system."</div>
-                <div class="author">— Jordan P., Erskineville</div>
-              </div>
-              <div class="vid">
-                <svg viewBox="0 0 60 60"><rect width="60" height="60" fill="#fce7f3"/>
-                  <ellipse cx="30" cy="24" rx="12" ry="14" fill="#f7d7b3"/>
-                  <path d="M 18 22 Q 20 8 30 7 Q 40 8 42 22" fill="#4b2510"/>
-                </svg>
-                <span class="dur">0:40</span>
-              </div>
-            </div>
-
-            <div class="quote">
-              <div class="avatar"></div>
-              <div class="body">
-                <div class="stars">★★★★★</div>
-                <div class="text">"Tree roots in the main line. <b>Camera, fix, done</b> by lunch. Took the photos with us."</div>
-                <div class="author">— Priya M., Annandale</div>
-              </div>
-              <div class="vid">
-                <svg viewBox="0 0 60 60"><rect width="60" height="60" fill="#dcfce7"/>
-                  <ellipse cx="30" cy="24" rx="12" ry="14" fill="#d4a06a"/>
-                  <path d="M 18 22 Q 20 8 30 7 Q 40 8 42 22" fill="#1a0a04"/>
-                </svg>
-                <span class="dur">0:33</span>
+                <div class="text">"Four jobs in 18 months. <b>Same crew every time</b>. Knows our yard."</div>
+                <div class="author">— Jordan P., North York</div>
               </div>
             </div>
           </div>
@@ -514,7 +479,7 @@
 
       <!-- Footer -->
       <div class="foot">
-        Written quotes are filler. <span class="hl">Pair every one with a video clip</span> and the whole stack becomes credible.
+        Don't ship written-only. <span class="hl">Add a video-testimonials section</span> and the writing rides its halo — different people, same trust lift.
       </div>
 
     </div>

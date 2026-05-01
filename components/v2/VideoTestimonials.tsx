@@ -49,21 +49,8 @@ export default function VideoTestimonials() {
               aria-label={`Play video testimonial from ${v.name}`}
               onClick={() => handlePlayClick(v.name, v.duration)}
               onKeyDown={(e) => e.key === "Enter" && handlePlayClick(v.name, v.duration)}
-              className={`relative aspect-square overflow-hidden rounded-xl bg-gradient-to-br ${v.gradient} cursor-pointer`}
+              className="relative aspect-square overflow-hidden rounded-xl bg-[#e5e7eb] cursor-pointer"
             >
-              {/* Head + shoulders silhouette */}
-              <svg
-                viewBox="0 0 100 100"
-                preserveAspectRatio="xMidYMax meet"
-                className="absolute inset-0 h-full w-full"
-                aria-hidden
-              >
-                <circle cx="50" cy="40" r="14" fill="rgba(255,255,255,0.18)" />
-                <path
-                  d="M 22 100 Q 28 64 50 64 Q 72 64 78 100 Z"
-                  fill="rgba(255,255,255,0.18)"
-                />
-              </svg>
               <div className="absolute inset-0 flex items-center justify-center">
                 <div className="h-12 w-12 rounded-full bg-white/95 shadow-md" />
                 <div

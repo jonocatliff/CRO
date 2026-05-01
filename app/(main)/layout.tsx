@@ -1,7 +1,5 @@
-import Header from "@/components/site/Header";
-import Footer from "@/components/site/Footer";
-import LocalBusinessJsonLd from "@/components/seo/LocalBusinessJsonLd";
-import OrganizationJsonLd from "@/components/seo/OrganizationJsonLd";
+import V1Header from "@/components/v1/Header";
+import V1Footer from "@/components/v1/Footer";
 
 export default function MainLayout({
   children,
@@ -9,12 +7,10 @@ export default function MainLayout({
   children: React.ReactNode;
 }) {
   return (
-    <>
-      <Header />
+    <div className="min-h-screen bg-white text-[#1a1a1a] font-sans">
+      <V1Header />
       <main id="main">{children}</main>
-      <Footer />
-      <LocalBusinessJsonLd />
-      <OrganizationJsonLd />
-    </>
+      <V1Footer />
+    </div>
   );
 }
